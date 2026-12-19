@@ -96,3 +96,11 @@
  .walk-exterior > img{transform:scale(var(--courtyard-depth,1));transform-origin:58% 56%}
  .walk-interior .walk-room-light{transform:scale(var(--room-drift,1));transform-origin:52% 54%}
 }
+
+.space-return{margin-block:0 18px;min-height:44px}
+.space-media{margin:0;min-width:0}
+.space-film{border-radius:12px;overflow:hidden;background:#142833;aspect-ratio:16 / 10}
+.space-film :is(video,img){display:block;width:100%;height:100%;object-fit:cover}
+.space-media .button{margin-top:8px;min-height:44px}
+.walk-motion a.motion-action{gap:.55rem;border-radius:999px;padding-inline:12px;border:1px solid #a2b5ae;background:#fbfaf1}
+#explore-spaces{scroll-margin-top:76px}

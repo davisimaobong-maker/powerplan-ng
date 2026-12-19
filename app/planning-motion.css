@@ -1,5 +1,5 @@
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-planning-motion] [data-planning-entered] {
+  :where([data-planning-motion] [data-planning-entered]) {
     position: relative;
     isolation: isolate;
   }
@@ -30,7 +30,7 @@
   }
 
   [data-planning-motion] .space-hero[data-planning-entered] img {
-    animation: planning-camera 5s ease-in-out infinite alternate;
+    animation: planning-camera 3s ease-out both;
   }
 
   [data-planning-motion] .scenario-grid [data-planning-entered],
@@ -38,15 +38,40 @@
     animation: planning-reveal 300ms ease-out both;
   }
 
+  [data-planning-motion] :is(.motion-action, .walk-opening-copy, .safety)[data-planning-entered]::after,
   [data-planning-motion] .walkthrough[data-motion="on"] [data-active="true"] .walk-room-link::after {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(115deg, transparent 40%, #a6e6e455 50%, transparent 60%) 100% 0 / 300% 100%;
-    animation: planning-trace 2.6s ease-in-out infinite;
+    inset: 2px 4px auto;
+    height: 3px;
+    z-index: 1;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, #faab51, #fff0a3, transparent);
     pointer-events: none;
+    animation: planning-trace 1.45s ease-out 2;
   }
+
+  [data-planning-motion] :is(.motion-action, .walk-opening-copy, .safety)[data-planning-entered]:not([data-planning-visible])::after {
+    animation-play-state: paused;
+  }
+
+  [data-planning-motion] .walk-opening[data-active="true"] .walk-opening-copy p {
+    animation: planning-reveal .55s ease-out both;
+  }
+
+  [data-planning-motion] .space-film img {
+    animation: planning-camera 3s ease-out both;
+  }
+
+  [data-planning-motion] :is(.motion-action, .space-page .button) span[aria-hidden="true"] {
+    display: inline-block;
+    transition: transform 160ms ease-out;
+  }
+
+  [data-planning-motion] :is(.motion-action, .space-page .button):is(:hover,:focus-visible) span[aria-hidden="true"] {
+    transform: translateX(4px);
+  }
+
 }
 
 @keyframes planning-trace {

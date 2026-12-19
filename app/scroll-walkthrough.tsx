@@ -6,7 +6,6 @@ import { calculate, defaultSettings, example, fmt } from '../lib/plan';
 import { SiteLink as Link } from './shared';
 
 const roomLinks: Record<string,string> = { shop: 'shop', exterior: 'courtyard', facade: 'entrance', interior: 'recording-room' };
-const motionKey = 'powerplan-ng:ambient-motion';
 const path = (name: string) => base + '/walkthrough/' + name;
 const ambient = (name: string) => base + '/ambient/' + name;
 const framePath = (scene: string, index: number) => path(scene + '-' + String(index).padStart(2, '0') + '.jpg');
@@ -47,7 +46,7 @@ function StaticStory() {
     <div className="walk-static-grid">
       {chapters.filter(chapter => chapter.image && chapter.id !== 'opening').map(chapter => <figure key={chapter.id}>
         {roomLinks[chapter.id]
-          ? <Link href={'/spaces/' + roomLinks[chapter.id] + '/'} className="static-space-link"><img src={chapter.image!} width={704} height={396} loading="lazy" alt="" /><span>Enter {chapter.copy} ↗</span></Link>
+          ? <Link href={'/spaces/' + roomLinks[chapter.id] + '/'} className="static-space-link motion-action"><img src={chapter.image!} width={704} height={396} loading="lazy" alt="" /><span>Enter {chapter.copy} ↗</span></Link>
           : <img src={chapter.image!} width={704} height={396} loading="lazy" alt="" />}
         <figcaption>{chapter.copy}</figcaption>
       </figure>)}
@@ -60,15 +59,13 @@ export function ScrollWalkthrough() {
   const story = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(true);
-  const [off, setOff] = useState(false);
-  const enabled = !reduced && !off;
+  const enabled = !reduced;
 
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setReduced(media.matches || !CSS.supports('position', 'sticky'));
     sync();
     media.addEventListener('change', sync);
-    try { setOff(localStorage.getItem(motionKey) === 'off'); } catch {}
     return () => media.removeEventListener('change', sync);
   }, []);
 
@@ -195,18 +192,8 @@ export function ScrollWalkthrough() {
     };
   }, [enabled]);
 
-  function toggle() {
-    const next = !off;
-    setOff(next);
-    try { localStorage.setItem(motionKey,next ? 'off' : 'on'); } catch {}
-    window.dispatchEvent(new Event('powerplan-motion-change'));
-  }
-
-  return <div className="walkthrough" data-motion={enabled ? 'on' : 'off'}>
-    <div className="walk-motion shell"><a href="#energy-overview">Skip to energy overview</a>{reduced
-      ? <span>Reduced motion · still scenes</span>
-      : <button type="button" aria-pressed={enabled} onClick={toggle}>Scroll motion <strong>{enabled ? 'On' : 'Off'}</strong></button>}
-    </div>
+  return <div id="explore-spaces" className="walkthrough" data-motion={enabled ? 'on' : 'off'}>
+    <div className="walk-motion shell"><a className="motion-action" href="#energy-overview">Skip to energy overview <span aria-hidden="true">↓</span></a></div>
     {!enabled ? <StaticStory /> : <section ref={story} className="walk-track" aria-labelledby="walk-title">
       <div ref={stage} className="walk-stage" data-scene="opening">
         <div className="walk-blueprint" aria-hidden="true" />
@@ -222,21 +209,21 @@ export function ScrollWalkthrough() {
           <Link href="#energy-overview">Explore the numbers ↓</Link>
         </section>
         <section className="walk-shot walk-shop" data-walk-layer="shop">
-          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div><Link className="walk-room-link" href="/spaces/shop/">Enter the shop ↗</Link>
+          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/shop/">Enter the shop ↗</Link>
           <div className="walk-frame" data-frames="shop"><img src={framePath('shop',0)} alt="Concept cutaway of a neighbourhood shop" /><img src={framePath('shop',0)} alt="" /></div>
         </section>
         <section className="walk-shot walk-exterior" data-walk-layer="exterior">
           <img src={ambient('abuja-evening.jpg')} alt="Fictional Abuja courtyard at blue hour" />
-          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div><Link className="walk-room-link" href="/spaces/courtyard/">Enter the courtyard ↗</Link>
+          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div><Link className="walk-room-link motion-action" href="/spaces/courtyard/">Enter the courtyard ↗</Link>
         </section>
         <section className="walk-shot walk-facade" data-walk-layer="facade">
           <img src={ambient('abuja-facade.jpg')} alt="Closer view of the same courtyard entrance" />
-          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div><Link className="walk-room-link" href="/spaces/entrance/">Explore the entrance ↗</Link>
+          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div><Link className="walk-room-link motion-action" href="/spaces/entrance/">Explore the entrance ↗</Link>
         </section>
         <section className="walk-shot walk-interior" data-walk-layer="interior">
           <div className="walk-frame" data-frames="studio"><img src={framePath('studio',0)} alt="Recording room roof opening to reveal its equipment" /><img src={framePath('studio',0)} alt="" /></div>
           <div className="walk-room-light"><img src={ambient('studio-grid-off.jpg')} alt="" /><img src={ambient('studio-backed.jpg')} alt="" /></div>
-          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div><Link className="walk-room-link" href="/spaces/recording-room/">Enter recording room ↗</Link>
+          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/recording-room/">Enter recording room ↗</Link>
         </section>
         <section className="walk-shot walk-equipment" data-walk-layer="equipment">
           <div className="walk-diagonal" aria-hidden="true" />
