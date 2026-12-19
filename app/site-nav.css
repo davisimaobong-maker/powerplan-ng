@@ -68,8 +68,8 @@
 }
 @property --beam {syntax:"<percentage>";inherits:false;initial-value:4%}
 @media(prefers-reduced-motion:no-preference){
-  :is(.top .top-inner,.motion-surface[data-entered=true])::before{animation:header-light-sweep 2200ms cubic-bezier(.23,.65,.26,1) both}
-  :is(.top .top-inner,.motion-surface[data-entered=true])::after{animation:header-beam 2200ms cubic-bezier(.32,.1,.38,1) both}
+  .top .top-inner::before{animation:header-light-sweep 2200ms cubic-bezier(.23,.65,.26,1) both}
+  .top .top-inner::after{animation:header-beam 2200ms cubic-bezier(.32,.1,.38,1) both}
   .top .brand span::after{animation:header-spark 740ms 1080ms ease-out both}
   .top .brand:is(:hover,:focus-visible) span::after{animation:header-spark-replay 600ms ease-out both}
   @keyframes header-light-sweep{
@@ -136,3 +136,26 @@
 .footer-motion nav{gap:2px;padding:3px;justify-content:flex-start}
 .footer-motion nav a{font-size:clamp(.77rem,2.9vw,.88rem);padding-inline:clamp(7px,2vw,12px)}
 @media print{.motion-surface{display:none}}
+.motion-surface{overflow:clip}
+.motion-surface::before{inset:0}
+.motion-surface::after{
+  right:auto;
+  width:44%;
+  background:radial-gradient(ellipse at 50% 22%,#ad7af245,transparent 70%),
+             radial-gradient(ellipse at 48% 94%,#59f0cb88,transparent 72%);
+}
+@media(prefers-reduced-motion:no-preference){
+  .motion-surface[data-entered=true]::before{animation:surface-edge-fade 1550ms ease-in-out both}
+  .motion-surface[data-entered=true]::after{animation:surface-glow-slide 2100ms linear both}
+  @keyframes surface-edge-fade{
+    0%{opacity:.37}
+    52%{opacity:.91}
+    100%{opacity:.64}
+  }
+  @keyframes surface-glow-slide{
+    0%{transform:translateX(-100%);opacity:0}
+    21%{opacity:.75}
+    72%{opacity:.75}
+    100%{transform:translateX(235%);opacity:0}
+  }
+}
