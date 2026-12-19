@@ -14,6 +14,6 @@ export default function Method() {
     <article><h2>Runtime</h2><p>Comparison AC energy equals nominal capacity × usable fraction × inverter efficiency. Divide it by the average AC load over the shared outage window. This extrapolates the same usage mix and omits standby losses and battery ageing.</p></article></div>
     <SafetyNote />
     <section className="method-finish" aria-labelledby="method-next"><h2 id="method-next">Apply these assumptions to your loads</h2><p className="sources"><a href="https://nep.rea.gov.ng/standalone-solar.html?utm_source=chatgpt.com">Nigerian REA standalone solar information</a><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en?utm_source=chatgpt.com">EU PVGIS · future panel sizing</a></p>
-    <MotionSurface className="method-planner-cta"><Link href="/planner/">Go to planner <span aria-hidden="true">→</span></Link></MotionSurface></section>
+    <MotionSurface className="method-planner-cta"><Link href="/planner/">Go to planner</Link></MotionSurface></section>
   </main>;
 }

@@ -13,9 +13,9 @@ export default async function SpacePage({ params }: { params: Promise<{ space: s
   const data = spaces[space as keyof typeof spaces];
   return <main id="content" className="shell inner-page scenario-page space-page">
     <p className="breadcrumbs"><Link href="/">Home</Link> / {data.title}</p>
-    <Link className="button motion-action space-return" href="/#explore-spaces">← Return to walkthrough</Link>
+    <Link className="button motion-action space-return" href="/#explore-spaces">Return to walkthrough</Link>
     <section className="space-hero"><div><h1>{data.title}</h1><p>{data.copy}</p>
-      <Link className="button solid" href={'/planner/?preset=' + space}>Plan for this space ↗</Link>
+      <Link className="button solid" href={'/planner/?preset=' + space}>Plan for this space</Link>
       <p className="scenario-note">Loading this sample replaces the plan saved in this browser.</p>
     </div><SpaceMedia
       poster={base + data.image}
@@ -24,7 +24,7 @@ export default async function SpacePage({ params }: { params: Promise<{ space: s
       title={data.title}
     /></section>
     <h2>Suggested loads</h2><ul className="scenario-loads">{data.keys.map((key,index) => <li key={key}>{catalogue[key].name}<span>{index < data.required ? 'Essential to start' : 'Optional to start'}</span></li>)}</ul>
-    <nav className="space-links" aria-label="Other spaces">{Object.entries(spaces).filter(([slug])=>slug!==space).map(([slug,item])=><Link key={slug} href={'/spaces/'+slug+'/'}>{item.title} ↗</Link>)}</nav>
+    <nav className="space-links" aria-label="Other spaces">{Object.entries(spaces).filter(([slug])=>slug!==space).map(([slug,item])=><Link key={slug} href={'/spaces/'+slug+'/'}>{item.title}</Link>)}</nav>
     <SafetyNote />
   </main>;
 }

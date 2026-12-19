@@ -39,14 +39,14 @@ function StaticStory() {
     <div className="static-opening">
       <h1 id="walk-static-title">PowerPlan <em>NG</em></h1>
       <p>Compare battery and inverter estimates for the appliances you need during an outage.</p>
-      <Link className="button walk-primary" href="/planner/">Go to planner ↗</Link>
+      <Link className="button walk-primary" href="/planner/">Go to planner</Link>
       <img src={path('architecture.jpg')} width={1120} height={630} alt="Fictional Abuja courtyard and power equipment lift" />
     </div>
     <section><h2>Energy in an eight-hour outage</h2><p>Illustrative results from the fictional Abuja household.</p><Snapshot /></section>
     <div className="walk-static-grid">
       {chapters.filter(chapter => chapter.image && chapter.id !== 'opening').map(chapter => <figure key={chapter.id}>
         {roomLinks[chapter.id]
-          ? <Link href={'/spaces/' + roomLinks[chapter.id] + '/'} className="static-space-link motion-action"><img src={chapter.image!} width={704} height={396} loading="lazy" alt="" /><span>Enter {chapter.copy} ↗</span></Link>
+          ? <Link href={'/spaces/' + roomLinks[chapter.id] + '/'} className="static-space-link motion-action"><img src={chapter.image!} width={704} height={396} loading="lazy" alt="" /><span>Enter {chapter.copy}</span></Link>
           : <img src={chapter.image!} width={704} height={396} loading="lazy" alt="" />}
         <figcaption>{chapter.copy}</figcaption>
       </figure>)}
@@ -193,37 +193,37 @@ export function ScrollWalkthrough() {
   }, [enabled]);
 
   return <div id="explore-spaces" className="walkthrough" data-motion={enabled ? 'on' : 'off'}>
-    <div className="walk-motion shell"><a className="motion-action" href="#energy-overview">Skip to energy overview <span aria-hidden="true">↓</span></a></div>
+    <div className="walk-motion shell"><a className="motion-action" href="#energy-overview">Skip to energy overview</a></div>
     {!enabled ? <StaticStory /> : <section ref={story} className="walk-track" aria-labelledby="walk-title">
       <div ref={stage} className="walk-stage" data-scene="opening">
         <div className="walk-blueprint" aria-hidden="true" />
         <img className="walk-architecture" src={path('architecture.jpg')} width={1120} height={630} alt="" />
         <div className="walk-opening" data-walk-layer="opening" data-active="true">
           <h1 id="walk-title">PowerPlan <em>NG</em></h1>
-          <div className="walk-opening-copy"><p>Estimate backup power for the loads that matter.</p><Link className="button walk-primary" href="/planner/">Go to planner ↗</Link></div>
+          <div className="walk-opening-copy"><p>Estimate backup power for the loads that matter.</p><Link className="button walk-primary" href="/planner/">Go to planner</Link></div>
         </div>
         <img className="walk-battery" src={path('battery.png')} width={640} height={480} alt="" />
         <section className="walk-technical" data-walk-layer="technical">
           <div><p>Fictional Abuja household · 8-hour outage</p><h2>Energy overview</h2></div>
           <Snapshot />
-          <Link href="#energy-overview">Explore the numbers ↓</Link>
+          <Link href="#energy-overview">Explore the numbers</Link>
         </section>
         <section className="walk-shot walk-shop" data-walk-layer="shop">
-          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/shop/">Enter the shop ↗</Link>
+          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/shop/">Enter the shop</Link>
           <div className="walk-frame" data-frames="shop"><img src={framePath('shop',0)} alt="Concept cutaway of a neighbourhood shop" /><img src={framePath('shop',0)} alt="" /></div>
         </section>
         <section className="walk-shot walk-exterior" data-walk-layer="exterior">
           <img src={ambient('abuja-evening.jpg')} alt="Fictional Abuja courtyard at blue hour" />
-          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div><Link className="walk-room-link motion-action" href="/spaces/courtyard/">Enter the courtyard ↗</Link>
+          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div><Link className="walk-room-link motion-action" href="/spaces/courtyard/">Enter the courtyard</Link>
         </section>
         <section className="walk-shot walk-facade" data-walk-layer="facade">
           <img src={ambient('abuja-facade.jpg')} alt="Closer view of the same courtyard entrance" />
-          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div><Link className="walk-room-link motion-action" href="/spaces/entrance/">Explore the entrance ↗</Link>
+          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div><Link className="walk-room-link motion-action" href="/spaces/entrance/">Explore the entrance</Link>
         </section>
         <section className="walk-shot walk-interior" data-walk-layer="interior">
           <div className="walk-frame" data-frames="studio"><img src={framePath('studio',0)} alt="Recording room roof opening to reveal its equipment" /><img src={framePath('studio',0)} alt="" /></div>
           <div className="walk-room-light"><img src={ambient('studio-grid-off.jpg')} alt="" /><img src={ambient('studio-backed.jpg')} alt="" /></div>
-          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/recording-room/">Enter recording room ↗</Link>
+          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div><Link className="walk-room-link motion-action" href="/spaces/recording-room/">Enter recording room</Link>
         </section>
         <section className="walk-shot walk-equipment" data-walk-layer="equipment">
           <div className="walk-diagonal" aria-hidden="true" />
@@ -232,10 +232,10 @@ export function ScrollWalkthrough() {
         </section>
         <section className="walk-shot walk-method" data-walk-layer="method">
           <h2>From watts<br/>to a plan.</h2>
-          <div className="actions"><Link href="/method/">How it works ↗</Link><Link href="/examples/abuja/">Abuja example ↗</Link><Link href="/report/">Installer report ↗</Link></div>
+          <div className="actions"><Link href="/method/">How it works</Link><Link href="/examples/abuja/">Abuja example</Link><Link href="/report/">Installer report</Link></div>
         </section>
         <section className="walk-shot walk-finish" data-walk-layer="finish">
-          <div><h2>Plan your<br/>backup.</h2><Link className="button walk-primary" href="/planner/">Open Planner ↗</Link></div>
+          <div><h2>Plan your<br/>backup.</h2><Link className="button walk-primary" href="/planner/">Open Planner</Link></div>
           <img src={path('battery.png')} alt="" />
         </section>
       </div>

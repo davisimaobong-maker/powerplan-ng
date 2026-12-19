@@ -5,7 +5,7 @@ export const catalogue = {
   fridge: { name: 'Fridge', group: 'Kitchen', watts: '120', hours: '3' },
   freezer: { name: 'Chest freezer', group: 'Kitchen', watts: '160', hours: '3' },
   microwave: { name: 'Microwave', group: 'Kitchen', watts: '1100', hours: '0.15' },
-  kettle: { name: 'Electric kettle', group: 'Kitchen', watts: '1500', hours: '0.15' },
+  kettle: { name: 'Kettle (electric)', group: 'Kitchen', watts: '1500', hours: '0.15' },
   blender: { name: 'Blender', group: 'Kitchen', watts: '450', hours: '0.15' },
   cooker: { name: 'Induction cooktop', group: 'Kitchen', watts: '1800', hours: '0.5' },
   rice: { name: 'Rice cooker', group: 'Kitchen', watts: '700', hours: '0.5' },
@@ -23,7 +23,7 @@ export const catalogue = {
   tablet: { name: 'Tablet charger', group: 'Connected devices', watts: '30', hours: '2' },
   bank: { name: 'Power bank charger', group: 'Connected devices', watts: '20', hours: '2' },
   desktop: { name: 'Desktop and monitor', group: 'Connected devices', watts: '250', hours: '4' },
-  camera: { name: 'CCTV recorder and cameras', group: 'Connected devices', watts: '35', hours: '8' },
+  camera: { name: 'CCTV recorder and cameras', group: 'Home security', watts: '35', hours: '8' },
   tv: { name: 'Television', group: 'Entertainment', watts: '95', hours: '3' },
   decoder: { name: 'TV decoder', group: 'Entertainment', watts: '20', hours: '3' },
   games: { name: 'Game console', group: 'Entertainment', watts: '180', hours: '2' },
@@ -34,6 +34,27 @@ export const catalogue = {
   pump: { name: 'Water pump', group: 'Laundry & utility', watts: '750', hours: '0.4' },
   heater: { name: 'Electric water heater', group: 'Laundry & utility', watts: '1800', hours: '0.45' },
   vacuum: { name: 'Vacuum cleaner', group: 'Laundry & utility', watts: '850', hours: '0.35' },
+  oven: { name: 'Electric oven', group: 'Cooking appliances', watts: '2200', hours: '0.5' },
+  toaster: { name: 'Toaster', group: 'Cooking appliances', watts: '900', hours: '0.1' },
+  sandwich: { name: 'Sandwich maker', group: 'Cooking appliances', watts: '750', hours: '0.15' },
+  dishwasher: { name: 'Dishwasher', group: 'Kitchen', watts: '1500', hours: '1' },
+  rangehood: { name: 'Extractor hood', group: 'Kitchen', watts: '140', hours: '0.5' },
+  juicer: { name: 'Juicer', group: 'Kitchen', watts: '600', hours: '0.2' },
+  hairdryer: { name: 'Hair dryer', group: 'Personal care', watts: '1400', hours: '0.2' },
+  clipper: { name: 'Hair clipper', group: 'Personal care', watts: '15', hours: '0.3' },
+  straightener: { name: 'Hair straightener', group: 'Personal care', watts: '65', hours: '0.25' },
+  sewing: { name: 'Sewing machine', group: 'Tools & home office', watts: '85', hours: '1' },
+  printer: { name: 'Printer', group: 'Tools & home office', watts: '55', hours: '0.3' },
+  drill: { name: 'Power drill', group: 'Tools & home office', watts: '550', hours: '0.2' },
+  aquarium: { name: 'Aquarium filter', group: 'Pet & aquarium care', watts: '18', hours: '8' },
+  humidifier: { name: 'Humidifier', group: 'Air & ventilation', watts: '30', hours: '3' },
+  purifier: { name: 'Air purifier', group: 'Air & ventilation', watts: '50', hours: '4' },
+  extractor: { name: 'Bathroom extractor fan', group: 'Air & ventilation', watts: '25', hours: '1' },
+  doorbell: { name: 'Video doorbell', group: 'Home security', watts: '10', hours: '8' },
+  alarm: { name: 'Alarm control panel', group: 'Home security', watts: '18', hours: '8' },
+  lamp: { name: 'Desk lamp', group: 'Lighting', watts: '8', hours: '4' },
+  speaker: { name: 'Bluetooth speaker charger', group: 'Entertainment', watts: '15', hours: '2' },
+  dispenser: { name: 'Water dispenser', group: 'Laundry & utility', watts: '450', hours: '0.5' },
   ebike: { name: 'E-bike charger', group: 'Vehicle charging', watts: '', hours: '1' },
   ev: { name: 'Electric car charger (EV)', group: 'Vehicle charging', watts: '', hours: '1' },
 } satisfies Record<string, Product>;
@@ -60,12 +81,12 @@ export const spaces = {
   shop: { title: 'Neighbourhood shop', copy: 'Prioritize cold storage, lighting, and checkout equipment for the outage window.', image: '/walkthrough/shop-12.jpg', keys: ['fridge', 'freezer', 'led', 'fan', 'router', 'desktop'], required: 5 },
 } satisfies Record<string, { title: string; copy: string; image: string; keys: ApplianceKey[]; required: number }>;
 
-type Starter = { keys: readonly ApplianceKey[]; required: number };
+type Starter = { title: string; keys: readonly ApplianceKey[]; required: number };
 const starters: Record<string, Starter> = { ...profiles, ...spaces };
 
 export function makeStarter(key: string) {
-  if (key === 'abuja') return { items: example(), settings: { ...defaultSettings }, fictional: true };
+  if (key === 'abuja') return { starterTitle: 'Fictional Abuja household', items: example(), settings: { ...defaultSettings }, fictional: true };
   if (!Object.hasOwn(starters, key)) return null;
   const preset = starters[key];
-  return { items: preset.keys.map((id, index) => fromCatalogue(id, key + '-' + id, index < preset.required)), settings: { ...defaultSettings }, fictional: true };
+  return { starterTitle: preset.title, items: preset.keys.map((id, index) => fromCatalogue(id, key + '-' + id, index < preset.required)), settings: { ...defaultSettings }, fictional: true };
 }

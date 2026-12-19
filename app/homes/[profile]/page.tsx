@@ -12,7 +12,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ profil
   return <main id="content" className="shell inner-page scenario-page">
     <p className="breadcrumbs"><Link href="/homes/">Household plans</Link> / {data.title}</p>
     <section className="scenario-hero"><h1>{data.title}</h1><p>{data.copy}</p>
-      <Link className="button solid" href={'/planner/?preset=' + profile}>Use this starter plan ↗</Link>
+      <Link className="button solid" href={'/planner/?preset=' + profile}>Use this starter plan</Link>
       <p className="scenario-note">Loading this sample replaces the plan saved in this browser. All loads and priorities are editable.</p>
     </section>
     <h2>Included equipment</h2>

@@ -42,6 +42,6 @@ export function SpaceMedia({ poster, video, title }: { poster: string; video?: s
         ? <video ref={player} src={video} poster={poster} muted playsInline autoPlay aria-label={title + ' animated cutaway'} />
         : <img src={poster} width={1000} height={625} alt={'PowerPlan illustration of ' + title.toLowerCase()} />}
     </div>
-    {video && showVideo && <button className="button motion-action" type="button" onClick={replay}>Replay cutaway <span aria-hidden="true">↻</span></button>}
+    {video && showVideo && <button className="button motion-action" type="button" onClick={replay}>Replay cutaway</button>}
   </figure>;
 }

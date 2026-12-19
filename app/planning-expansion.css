@@ -104,3 +104,31 @@
 .space-media .button{margin-top:8px;min-height:44px}
 .walk-motion a.motion-action{gap:.55rem;border-radius:999px;padding-inline:12px;border:1px solid #a2b5ae;background:#fbfaf1}
 #explore-spaces{scroll-margin-top:76px}
+
+.catalogue-picker summary{list-style:none}
+.catalogue-picker summary::-webkit-details-marker{display:none}
+.catalogue-picker[open] summary span{transform:rotate(45deg)}
+.catalogue-fields select{appearance:none}
+.planner-studio input[type=number]::-webkit-inner-spin-button,
+.planner-studio input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+.planner-studio input[type=number]{appearance:textfield}
+.catalogue-results{max-height:18rem;overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
+.catalogue-results h3{font-size:.94rem;margin:8px 0 4px;color:#234762}
+.catalogue-results ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.catalogue-results button{min-height:44px;text-align:left;border-radius:999px;background:#eef6fb;color:#16394f}
+.catalogue-results button[aria-pressed=true],.catalogue-add button:not(:disabled){background:#17394f;color:#fff}
+.catalogue-add{margin-top:10px}
+.starter-context{background:#e8f4ef;color:#143c31;padding:14px 18px;border-radius:12px;margin-block:14px}
+.starter-context h2{font-size:1.15rem}
+.starter-context p{margin-bottom:0}
+.plan .startup-note{color:#57330b;background:#ffefcc;border-radius:6px;padding:6px 8px}
+.quick-power{padding-block:clamp(24px,5vw,64px)}
+.quick-power h1{font-size:clamp(2rem,6vw,4.75rem);line-height:1.03}
+.quick-power .actions{margin-block:14px}
+.budget-tool{background:#eff8f4;border:1px solid #afc9be;color:#19362c;border-radius:16px;padding:clamp(14px,3vw,30px);margin-block:14px}
+.budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-block:12px}
+.budget-grid label{display:grid;gap:4px;font-weight:650;min-width:0}
+.budget-grid input{font:inherit;color:#19362c;background:white;border:1px solid #72998b;border-radius:8px;padding:8px;width:100%;min-height:44px}
+.budget-tool fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.budget-tool fieldset label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.budget-grid article{background:white;border-radius:10px;padding:12px;overflow-wrap:anywhere}

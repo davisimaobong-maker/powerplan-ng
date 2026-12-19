@@ -13,7 +13,7 @@ export default function AbujaExample() {
     <section className="case-hero">
       <div><p className="kicker">Fictional household · Abuja</p><h1>Eight hours, five everyday loads.</h1>
         <p>In this fictional Abuja household, an eight-hour outage carries into the evening. The fridge, fan, lights and router stay in the essential plan. The family can defer laptop use, so it belongs in the comparison plan.</p>
-        <Link href="/planner/?example=abuja" className="button solid">Use this example in my plan <span aria-hidden="true">↗</span></Link>
+        <Link href="/planner/?example=abuja" className="button solid">Use this example in my plan</Link>
         <p className="muted action-hint">This replaces any plan currently saved in this browser.</p>
       </div><figure><img src={base + '/ambient/abuja-evening.jpg'} alt="Concept illustration of a fictional Abuja courtyard at blue hour" width={1000} height={625} fetchPriority="high" /><figcaption>Original illustration of a fictional home</figcaption></figure>
     </section>

@@ -17,13 +17,13 @@ export function PlanCard({ title, plan, primary }: { title: string; plan: Plan |
     <h3>{title}</h3>
     {plan ? <>
       <div className="big"><strong>{fmt(plan.nominalKWh, 3)}</strong><span>kWh</span></div>
-      <p className="nominal">Required nominal battery</p>
+      <p className="nominal">Battery size to look for</p>
       <dl>
-        <div><dt>Usable battery energy needed (DC)</dt><dd>{fmt(plan.usableKWh, 3)} kWh</dd></div>
-        <div><dt>Appliance energy (AC)</dt><dd>{fmt(plan.wh / 1000, 3)} kWh</dd></div>
-        <div><dt>Continuous inverter target</dt><dd>{fmt(plan.continuousW, 1)} W</dd></div>
+        <div><dt>Energy drawn from the battery</dt><dd>{fmt(plan.usableKWh, 3)} kWh</dd></div>
+        <div><dt>Energy used by appliances</dt><dd>{fmt(plan.wh / 1000, 3)} kWh</dd></div>
+        <div><dt>Inverter power to look for</dt><dd>{fmt(plan.continuousW, 1)} W</dd></div>
         <div><dt>{plan.unknownStartup ? 'Known startup scenario' : 'Estimated startup peak'}</dt><dd>{fmt(plan.peakW, 1)} W</dd></div>
-        <div className="runtime"><dt>Projected runtime</dt><dd>{plan.runtime === null ? 'No load' : fmt(plan.runtime, 1) + ' h'}</dd></div>
+        <div className="runtime"><dt>Estimated backup time</dt><dd>{plan.runtime === null ? 'No load' : fmt(plan.runtime, 1) + ' h'}</dd></div>
       </dl>
       {plan.unknownStartup && <p className="startup-note">Some startup watts are unknown. The actual peak may be higher.</p>}
     </> : <p>Complete the highlighted inputs to calculate this plan.</p>}

@@ -8,6 +8,7 @@ const surfaces = [
   '.planner-studio .catalogue-picker', '.scenario-grid article', '.scenario-hero',
   '.scenario-loads li', '.space-hero', '.space-links a', '.film-finish .button',
   '.safety', '.motion-action:not(.walk-room-link)', '.walk-opening-copy',
+  'main :is(h1,h2,h3,h4,h5,h6,.breadcrumbs)', '.starter-context', '.scenario-grid a',
   '.space-page .button', '.continuity-cover .button:not(.motion-action)',
 ].join(',');
 

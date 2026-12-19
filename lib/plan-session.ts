@@ -5,7 +5,7 @@ import { type Appliance, type Settings, defaultSettings } from './plan';
 import { makeStarter } from './catalogue';
 
 const key = 'powerplan-ng:plan:v1';
-export type SavedPlan = { items: Appliance[]; settings: Settings; fictional: boolean };
+export type SavedPlan = { items: Appliance[]; settings: Settings; fictional: boolean; starterTitle?: string };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -14,7 +14,8 @@ function isObject(value: unknown): value is Record<string, unknown> {
 function isSavedPlan(value: unknown): value is SavedPlan {
   if (!isObject(value) || !Array.isArray(value.items) || !isObject(value.settings) || typeof value.fictional !== 'boolean') return false;
   const settings = value.settings;
-  return Object.keys(defaultSettings).every(field => typeof settings[field] === 'string') &&
+  return (value.starterTitle === undefined || typeof value.starterTitle === 'string') &&
+    Object.keys(defaultSettings).every(field => typeof settings[field] === 'string') &&
     value.items.every(item => isObject(item) &&
       ['id', 'name', 'watts', 'hours', 'units', 'startup'].every(field => typeof item[field] === 'string') &&
       typeof item.enabled === 'boolean' && typeof item.essential === 'boolean');

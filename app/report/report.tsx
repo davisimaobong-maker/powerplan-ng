@@ -27,7 +27,7 @@ export function Report() {
 
   if (!ready || !plan || !plan.items.length || !results?.all || !results.essentials) {
     return <main id="content" className="shell inner-page report-page workflow-page report-studio">
-      <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
+      <p className="breadcrumbs"><Link href="/planner/">Back to planner</Link></p>
       <RouteHero title="Installer report" scene="shop" />
       {!ready ? <p role="status">Opening your report…</p> : <div className="panel empty">
         <h2>{plan?.items.length ? 'Complete your planner inputs' : 'No saved appliance plan'}</h2>
@@ -84,7 +84,7 @@ export function Report() {
     setStatus('Report downloaded.');
   }
   return <main id="content" className="shell inner-page report-page workflow-page report-studio">
-    <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
+    <p className="breadcrumbs"><Link href="/planner/">Back to planner</Link></p>
     <RouteHero title="Installer report" description={source} scene="shop">
       <div className="actions report-actions"><button onClick={copy}>Copy report</button><button onClick={downloadReport}>Download text</button><button className="solid" onClick={() => window.print()}>Print / Save PDF</button></div>
     </RouteHero>
@@ -105,6 +105,6 @@ export function Report() {
         <td>{row.load ? <>{row.watts} W × {row.hours} h × {row.units}<small>Startup {row.startup.trim() ? row.startup + ' W / unit' : 'unknown'}</small></> : 'Inputs incomplete'}</td>
         <td>{row.enabled && row.load ? fmt(row.load.wh) + ' Wh' : '—'}</td></tr>)}</tbody></table>
     </section>
-    <section className="report-method"><h2>Method</h2><p>{methodology}</p><Link href="/method/">Read the full method ↗</Link></section>
+    <section className="report-method"><h2>Method</h2><p>{methodology}</p><Link href="/method/">Read the full method</Link></section>
   </main>;
 }
