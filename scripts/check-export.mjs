@@ -4,7 +4,7 @@ import { resolve, sep } from 'node:path';
 const prefix = '/website-practices/';
 const root = resolve('out');
 const routes = new Map([
-  ['', 'Plan power for what matters'],
+  ['', 'PowerPlan'],
   ['planner/', 'Outage planner'],
   ['examples/abuja/', 'Eight hours, five everyday loads'],
   ['report/', 'Installer report'],
@@ -36,3 +36,15 @@ for (const name of ['abuja-evening', 'abuja-facade', 'studio-grid-off', 'studio-
   if (!still.isFile() || still.size > 180_000) throw new Error('Unavailable or oversized still: ' + name);
 }
 console.log('Verified five Pages routes, ' + checked.size + ' linked exports, and four lightweight motion loops under ' + prefix);
+for (const scene of ['shop', 'studio']) {
+  for (let index = 0; index <= 12; index++) {
+    const name = scene + '-' + String(index).padStart(2, '0') + '.jpg';
+    const file = await stat(resolve(root, 'walkthrough', name));
+    if (!file.isFile() || file.size > 110_000) throw new Error('Invalid cutaway frame: ' + name);
+  }
+}
+for (const name of ['architecture.jpg', 'battery.png']) {
+  const file = await stat(resolve(root, 'walkthrough', name));
+  if (!file.isFile() || file.size > 450_000) throw new Error('Invalid walkthrough artwork: ' + name);
+}
+console.log('Verified the continuous stage artwork and 26 scroll frames.');

@@ -7,6 +7,7 @@ import './cover.css';
 import './route-pages.css';
 import './site-nav.css';
 import './studio.css';
+import './walkthrough.css';
 
 export const metadata: Metadata = {
   title: { default: 'PowerPlan NG | Nigerian outage planner', template: '%s | PowerPlan NG' },
