@@ -6,6 +6,7 @@ import { calculate, fmt, type Plan } from '../../lib/plan';
 import { caution, methodology } from '../../lib/content';
 import { usePlanSession } from '../../lib/plan-session';
 import { PlanCard, SafetyNote } from '../shared';
+import { RouteHero } from '../route-hero';
 
 function describePlan(title: string, plan: Plan) {
   return [
@@ -25,9 +26,9 @@ export function Report() {
   const results = calculation?.results;
 
   if (!ready || !plan || !plan.items.length || !results?.all || !results.essentials) {
-    return <main id="content" className="shell inner-page report-page">
+    return <main id="content" className="shell inner-page report-page workflow-page">
       <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
-      <h1>Installer report</h1>
+      <RouteHero title="Installer report" scene="shop" />
       {!ready ? <p role="status">Opening your report…</p> : <div className="panel empty">
         <h2>{plan?.items.length ? 'Complete your planner inputs' : 'No saved appliance plan'}</h2>
         <p>{plan?.items.length ? 'Finish the highlighted inputs in the planner to generate both estimates.' : 'Add an appliance in this browser or load the fictional Abuja example to generate a report.'}</p>
@@ -73,11 +74,11 @@ export function Report() {
     }
   }
 
-  return <main id="content" className="shell inner-page report-page">
+  return <main id="content" className="shell inner-page report-page workflow-page">
     <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
-    <div className="page-title"><div><h1>Installer report</h1><p className="lead">{source}</p></div>
+    <RouteHero title="Installer report" description={source} scene="shop">
       <div className="actions report-actions"><button onClick={copy}>Copy report</button><button className="solid" onClick={() => window.print()}>Print / Save PDF</button></div>
-    </div>
+    </RouteHero>
     <p className="copy-status" role="status">{status}</p>
     {showText && <textarea className="report-fallback" ref={fallback} aria-label="Copyable report text" readOnly value={text} rows={10} />}
     <SafetyNote />

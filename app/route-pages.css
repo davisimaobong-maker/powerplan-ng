@@ -1,0 +1,82 @@
+/* Bright editorial treatment for the planning workflow. */
+.workflow-page {
+  --workflow-blue: #074983;
+  --workflow-ink: #102b3a;
+  --workflow-edge: #cbdde6;
+  --workflow-lime: #daf373;
+  color: var(--workflow-ink);
+}
+.workflow-page .breadcrumbs { margin-bottom: 12px; }
+.route-hero {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 282px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  border-radius: 19px;
+  background: linear-gradient(112deg, #063864 0%, #07528e 62%, #087da4);
+  color: #fff;
+}
+.route-hero-copy { z-index: 1; padding: clamp(20px, 4.8vw, 58px); }
+.workflow-page .route-hero h1 {
+  margin: 0 0 10px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(2.1rem, 4.7vw, 4.45rem);
+  font-weight: 730;
+  line-height: 1.03;
+  letter-spacing: -.052em;
+}
+.route-hero-copy > p { color: #edf8ff; max-width: 54ch; margin-bottom: 0; }
+.route-hero-copy .actions { margin-top: 17px; }
+.route-hero-art { position: relative; overflow: hidden; align-self: stretch; min-height: 188px; }
+.route-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 49%; }
+.route-hero-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(105deg, #07528e 0%, transparent 47%), linear-gradient(0deg, #0a638540, #14699d12);
+  pointer-events: none;
+}
+.workflow-page .route-hero .actions :is(button, .button) {
+  border-color: #d2e5ef; color: #fff; background: #063864;
+}
+.workflow-page .route-hero .actions .solid,
+.workflow-page > .button.solid,
+.workflow-page .empty > .button.solid {
+  background: var(--workflow-lime); border-color: #789b26; color: #183007;
+}
+.workflow-page .route-hero .actions :is(button, .button):hover:not(:disabled) { filter: brightness(1.13); }
+.workflow-page .route-hero :focus-visible { outline-color: white; }
+.workflow-page .panel, .workflow-page .comparison, .workflow-page .plan:not(.primary) {
+  background: #fff; border-color: var(--workflow-edge);
+}
+.workflow-page .primary, .workflow-page .sample, .workflow-page .savings {
+  background: #eff8d9; border-color: #abc576;
+}
+.workflow-page .report-breakdown thead th { background: #e5f2fb; }
+.workflow-page .meter i { background: var(--workflow-blue); }
+.workflow-page .method-grid { gap: 12px; }
+.workflow-page .method-grid article {
+  padding: clamp(13px, 2.6vw, 24px);
+  background: #fff;
+  border: 1px solid var(--workflow-edge);
+  border-top: 4px solid #1390be;
+  border-radius: 12px;
+}
+.workflow-page .method-grid article h2 { color: #064477; }
+@media(min-width:760px) {
+  .route-hero { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+  .route-hero-art img { position:absolute; inset:0; }
+}
+@media(max-width:759px) {
+  .route-hero { min-height: 0; }
+  .route-hero-art { min-height: 0; height: clamp(120px,36vw,220px); }
+  .route-hero-art::after { background:linear-gradient(180deg,#07528e 0%,transparent 32%); }
+}
+@media print {
+  .workflow-page .route-hero { display:block; min-height:0; margin:0 0 5px; background:none; color:inherit; overflow:visible; }
+  .route-hero-copy { padding:0; }
+  .route-hero-art { display:none; }
+  .workflow-page .route-hero h1 { font-size:26pt; color:#102b3a; }
+  .route-hero-copy > p { color:inherit; }
+}

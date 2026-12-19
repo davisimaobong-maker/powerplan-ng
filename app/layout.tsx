@@ -4,6 +4,7 @@ import { SiteNav } from './site-nav';
 import './styles.css';
 import './editorial.css';
 import './cover.css';
+import './route-pages.css';
 
 export const metadata: Metadata = {
   title: { default: 'PowerPlan NG | Nigerian outage planner', template: '%s | PowerPlan NG' },

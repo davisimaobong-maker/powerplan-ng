@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { calculate, fmt, type Appliance, type Settings } from '../../lib/plan';
 import { usePlanSession } from '../../lib/plan-session';
 import { PlanCard, SafetyNote } from '../shared';
+import { RouteHero } from '../route-hero';
 
 const settingsLabels: Record<keyof Settings, string> = {
   window: 'Outage window (h)', battery: 'Comparison battery (nominal kWh)', usable: 'Usable battery fraction (%)',
@@ -36,11 +37,11 @@ export function Planner() {
   function setItem(id: string, patch: Partial<Appliance>) {
     if (plan) update({ ...plan, items: plan.items.map(item => item.id === id ? { ...item, ...patch } : item) });
   }
-  return <main id="content" className="shell inner-page">
+  return <main id="content" className="shell inner-page workflow-page">
     <p className="breadcrumbs"><Link href="/">Home</Link> / Planner</p>
-    <div className="page-title"><div><h1>Outage planner</h1><p className="lead">Compare the loads you need with everything you choose to run.</p></div>
+    <RouteHero title="Outage planner" description="Compare the loads you need with everything you choose to run." scene="courtyard">
       <div className="actions"><Link className="button" href="/examples/abuja/">Load Abuja example <span aria-hidden="true">↗</span></Link><Link className="button solid" href="/report/">Open installer report <span aria-hidden="true">↗</span></Link></div>
-    </div>
+    </RouteHero>
     {!plan ? <p role="status">Opening your planner…</p> : <>
       {!storageAvailable && <p className="issue" role="status">This browser could not save the plan. Edits may be lost when you leave this page.</p>}
       <p className="sample">{plan.fictional ? <><strong>Fictional Abuja household.</strong> Sample wattage, hours and startup values are illustrative.</> : 'Your estimates use the values entered below.'} {storageAvailable && 'The planner saves changes in this browser.'}</p>
