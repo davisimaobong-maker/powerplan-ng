@@ -1,6 +1,6 @@
 # PowerPlan NG
 
-A local-first inverter and battery planning calculator for Nigerian homes and small shops. The fictional Abuja example is illustrative. The app collects no data, requires no account, and resets to example values when reloaded.
+A local-first inverter and battery planning calculator for Nigerian homes and small shops. The fictional Abuja example is illustrative. The app collects no data, requires no account, and keeps the current planner inputs in browser local storage. The report reads the same saved plan.
 
 ## Run and test
 
@@ -15,7 +15,7 @@ npm run typecheck
 npm run preview
 ```
 
-Development opens at http://localhost:3000/website-practices/. Production preview opens at http://127.0.0.1:4173/website-practices/. The original Blender concept still illustrates a fictional home and appliances. It does not show an installation.
+Development opens at http://localhost:3000/website-practices/. Production preview opens at http://127.0.0.1:4173/website-practices/. The landing and example pages use original Blender concept stills of fictional Abuja-inspired settings. The repository contains optimized web images only. The images do not depict actual properties or installations. The cover also uses an original silent Blender clip. Its poster is shown when reduced motion is requested, and the animation can be played or paused explicitly.
 
 ## Reference calculation
 
@@ -28,3 +28,7 @@ Validate actual appliance ratings, surges and final equipment choice with a qual
 ## Release
 
 `npm run build` exports `out/` with paths rooted at `/website-practices/`. Run the production preview and check the planner, image, toggles and report before release. The Pages workflow builds, tests, and verifies the static export before uploading the contents of `out/` as a Pages artifact. Changes to `main` trigger deployment, and the workflow also supports manual runs from `main`. Verify the published HTTPS route and its assets before linking from the portfolio. Rebuild and redeploy the previous verified commit to roll back, if necessary. No backend, database, Python runtime, C++ build, or Blender viewer is required by the site.
+
+## Site routes
+
+The cover is at `/website-practices/`. Open the calculator at `/website-practices/planner/`, the case study at `/website-practices/examples/abuja/`, the report at `/website-practices/report/`, and the methodology at `/website-practices/method/`. The case-study action replaces this browser’s saved plan with the sample.
