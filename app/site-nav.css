@@ -40,12 +40,59 @@
 }
 .top nav a[aria-current=page]{box-shadow:inset 0 0 0 1px #5e8479}
 .top :focus-visible{outline-color:#c7f48a;outline-offset:2px}
+.top .brand span{position:relative}
+.top .brand span::after{
+  content:"";
+  position:absolute;
+  width:16px;
+  height:16px;
+  top:-5px;
+  right:-6px;
+  pointer-events:none;
+  background:#edffd8;
+  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+  opacity:0;
+}
+.top .top-inner::after{
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse 15% 70% at var(--beam,4%) 0%,#c482ff80,transparent 80%),
+    radial-gradient(ellipse 22% 63% at var(--beam,4%) 100%,#53fadd70,transparent 85%),
+    radial-gradient(ellipse 11% 23% at var(--beam,4%) 100%,#e5fcafaa,transparent 90%);
+  opacity:0;
+}
+@property --beam {syntax:"<percentage>";inherits:false;initial-value:4%}
 @media(prefers-reduced-motion:no-preference){
-  .top .top-inner::before{animation:header-light-sweep 850ms ease-out both}
+  .top .top-inner::before{animation:header-light-sweep 2200ms cubic-bezier(.23,.65,.26,1) both}
+  .top .top-inner::after{animation:header-beam 2200ms cubic-bezier(.32,.1,.38,1) both}
+  .top .brand span::after{animation:header-spark 740ms 1080ms ease-out both}
+  .top .brand:is(:hover,:focus-visible) span::after{animation:header-spark-replay 600ms ease-out both}
   @keyframes header-light-sweep{
-    from{clip-path:inset(0 100% 0 0);opacity:.3}
-    70%{clip-path:inset(0 0 0 0);opacity:1}
-    to{clip-path:inset(0 0 0 0);opacity:.64}
+    0%{clip-path:inset(0 93% 0 0);opacity:.24}
+    36%{opacity:1}
+    74%{clip-path:inset(0 0 0 0);opacity:.95}
+    100%{clip-path:inset(0 0 0 0);opacity:.64}
+  }
+  @keyframes header-beam{
+    0%{--beam:4%;opacity:0}
+    24%{opacity:.85}
+    68%{opacity:.78}
+    100%{--beam:98%;opacity:0}
+  }
+  @keyframes header-spark{
+    0%{opacity:0;transform:scale(.2) rotate(-30deg)}
+    36%{opacity:1;transform:scale(1.1) rotate(15deg)}
+    100%{opacity:0;transform:scale(.25) rotate(52deg)}
+  }
+  @keyframes header-spark-replay{
+    0%{opacity:0;transform:scale(.2) rotate(-30deg)}
+    36%{opacity:1;transform:scale(1.1) rotate(15deg)}
+    100%{opacity:0;transform:scale(.25) rotate(52deg)}
   }
 }
 @media(max-width:550px){
