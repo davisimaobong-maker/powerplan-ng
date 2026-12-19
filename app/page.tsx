@@ -5,7 +5,7 @@ import { EnergyDashboard } from './energy-dashboard';
 
 export default function Home() {
   return <main id="content" className="power-film continuity-cover">
-    <section className="shell quick-power"><h1>Plan for the next power cut</h1><p>See what you can keep running, for how long, and what the equipment might cost in naira.</p><div className="actions"><Link className="button solid" href="/planner/">Build my own plan</Link><Link className="button" href="/homes/">Choose a household example</Link></div><Budget /></section>
+    <section className="quick-power-stage"><div className="shell quick-power"><div className="power-welcome"><div className="solar-scene" aria-hidden="true"><span /></div><div className="welcome-copy"><h1>Welcome to PowerPlan NG</h1><p>See what you can keep running, for how long, and what the equipment might cost in naira.</p><div className="actions"><Link className="button solid" href="/planner/">Build my own plan</Link><Link className="button" href="/homes/">Choose a household example</Link></div></div></div><Budget overview /></div></section>
     <ScrollWalkthrough />
     <div className="dashboard-cover film-energy"><div className="shell"><EnergyDashboard /></div></div>
     <section className="film-finish shell">

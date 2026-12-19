@@ -10,7 +10,7 @@ const fields = [
 const sample = example();
 const money = (n: number) => '₦' + fmt(n,0);
 
-export function Budget({items, settings}: {items?: Appliance[]; settings?: Settings}) {
+export function Budget({items, settings, overview = false}: {items?: Appliance[]; settings?: Settings; overview?: boolean}) {
   const [values,setValues] = useState<Record<string,string>>(Object.fromEntries(fields.map(([key,,value])=>[key,value])));
   const [selected,setSelected] = useState(sample.map(item=>item.id));
   const loads = items ?? sample.filter(item=>selected.includes(item.id));
@@ -19,9 +19,16 @@ export function Budget({items, settings}: {items?: Appliance[]; settings?: Setti
   const valid = fields.every(([key])=>Number.isFinite(Number(values[key])) && Number(values[key]) > 0);
   const total = Number(values.batteryPrice)+Number(values.inverterPrice);
   const left = Number(values.budget)-total;
+  const full = results?.all;
+  const share = full?.wh ? Math.min(100, Math.round((results?.essentials?.wh ?? 0) / full.wh * 100)) : 0;
   return <section className="budget-tool" aria-labelledby="budget-title">
     <h2 id="budget-title">What can your budget keep on?</h2>
     <p>Try the example equipment or enter the prices and ratings from a quote.</p>
+    {overview && <div className="budget-overview" aria-label="Estimated energy overview">
+      <article><h3>Total energy</h3><strong>{full ? fmt(full.wh / 1000, 3) + ' kWh' : 'Unavailable'}</strong><p>Energy used in the example power cut</p></article>
+      <article><h3>Battery energy available</h3><strong>{results ? fmt(results.comparisonAC, 3) + ' kWh' : 'Unavailable'}</strong><p>Energy the battery can deliver to appliances</p></article>
+      <article><h3>Energy for must-haves</h3><strong>{full?.wh ? share + '%' : 'No energy in use'}</strong><meter aria-label="Share of energy used by must-haves" value={share} max={100}>{share}%</meter></article>
+    </div>}
     {!items && <fieldset><legend>Try the Abuja household example</legend>{sample.map(item=><label key={item.id}><input type="checkbox" checked={selected.includes(item.id)} onChange={e=>setSelected(e.target.checked?[...selected,item.id]:selected.filter(id=>id!==item.id))}/> {item.name}</label>)}</fieldset>}
     <div className="budget-grid">{fields.map(([key,label])=><label key={key}>{label}<input type="number" min="0.001" step="any" value={values[key]} onChange={e=>setValues({...values,[key]:e.target.value})}/></label>)}</div>
     <div aria-live="polite">{!valid?<p>Enter a positive number in each field.</p>:<>

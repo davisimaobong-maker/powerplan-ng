@@ -132,3 +132,58 @@
 .budget-tool fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 .budget-tool fieldset label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .budget-grid article{background:white;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+
+/* The homepage calculator sits over the original Abuja courtyard render. */
+.quick-power-stage {
+  padding: clamp(12px, 4vw, 56px) 0;
+  background:
+    linear-gradient(145deg, #102b24a8, #13282144 55%, #071814d9),
+    url('../public/ambient/abuja-evening.jpg') center 48% / cover,
+    #15352b;
+}
+.quick-power-stage .quick-power {
+  width: min(calc(100% - 24px), 1100px);
+  padding: clamp(18px, 4vw, 52px);
+  color: #f6fff7;
+  border: 1px solid #8acbb65c;
+  border-radius: clamp(16px, 3vw, 34px);
+  background: linear-gradient(155deg, #102e29eb, #071a18fa 54%, #101b16fa);
+  box-shadow: 0 22px 54px #05140fb3;
+}
+.quick-power-stage .quick-power > p,
+.quick-power-stage .budget-tool p { color: #cedeD5; }
+.quick-power-stage .budget-tool {
+  background: linear-gradient(140deg, #193d32, #101f1c 58%);
+  color: #f6fff7;
+  border-color: #5c8d78;
+  margin-bottom: 0;
+}
+.quick-power-stage .budget-grid input {
+  color: #f6fff7;
+  background: #0d221d;
+  border-color: #81a995;
+}
+.quick-power-stage .budget-grid article {
+  background: #0b201a;
+  border: 1px solid #547e6a;
+}
+.quick-power-stage .budget-grid article p strong { color: #e0f77c; }
+.quick-power-stage .budget-tool a { color: #e0f77c; }
+.quick-power-stage .budget-tool [type=checkbox] { accent-color: #d5ef74; }
+.quick-power-stage .actions .solid { color: #142418; background: #d5ef74; border-color: #d5ef74; }
+.quick-power-stage .actions .button:not(.solid) { color: #f6fff7; background: #15362c; border-color: #81a995; }
+.quick-power-stage :focus-visible { outline: 3px solid #e0f77c; outline-offset: 3px; }
+.power-welcome{position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(230px,34vw,375px);overflow:hidden;border-radius:22px;background:#152e22}
+.solar-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(90deg,#081812f5 5%,#081d13a8 53%,#23392615),linear-gradient(0deg,#241c0fbd,transparent 55%),url('../public/ambient/abuja-evening.jpg') 50% 58% / cover}
+.solar-scene span{position:absolute;right:-8%;top:9%;width:64%;height:72%;border:4px solid #679783;border-radius:5px;transform:perspective(540px) rotateX(43deg) rotateZ(-12deg);background:repeating-linear-gradient(90deg,#84ae9c77 0 2px,transparent 2px 12.5%),repeating-linear-gradient(#96b9ad7a 0 2px,transparent 2px 22%),linear-gradient(150deg,#28695c,#0b3030);box-shadow:0 14px 0 #122c23,0 28px 30px #061910ad;opacity:.79;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.welcome-copy{padding:clamp(16px,4vw,42px);max-width:68ch}
+.welcome-copy h1{max-width:15ch}
+.welcome-copy p{color:#edf6ec;text-shadow:0 1px 4px #071c13}
+.budget-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin-block:16px}
+.budget-overview article{display:grid;align-content:start;gap:6px;background:#0a211b;border:1px solid #5b8870;border-radius:12px;padding:14px}
+.budget-overview h3{font-size:.98rem}
+.budget-overview strong{font-size:clamp(1.2rem,3vw,1.85rem);color:#def67a}
+.budget-overview article p{margin:0;font-size:.88rem}
+.budget-overview meter{width:100%;accent-color:#def67a}
+.budget-overview meter::-webkit-meter-optimum-value{background:#def67a}
+@media(max-width:560px){.solar-scene span{width:88%;right:-23%;top:3%}.power-welcome{min-height:300px}}
