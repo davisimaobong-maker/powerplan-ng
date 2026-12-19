@@ -8,6 +8,9 @@ import './route-pages.css';
 import './site-nav.css';
 import './studio.css';
 import './walkthrough.css';
+import './planning-expansion.css';
+import './planning-motion.css';
+import { PlanningMotion } from './planning-motion';
 
 export const metadata: Metadata = {
   title: { default: 'PowerPlan NG | Nigerian outage planner', template: '%s | PowerPlan NG' },
@@ -15,5 +18,5 @@ export const metadata: Metadata = {
   description: 'Compare battery and inverter planning estimates for essential appliances in Nigerian homes and small shops.',
 };
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-NG"><body><a className="skip" href="#content">Skip to content</a><SiteNav />{children}<Footer /></body></html>;
+  return <html lang="en-NG"><body><PlanningMotion /><a className="skip" href="#content">Skip to content</a><SiteNav />{children}<Footer /></body></html>;
 }

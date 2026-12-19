@@ -1,14 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { defaultSettings, example, type Appliance, type Settings } from './plan';
+import { type Appliance, type Settings, defaultSettings } from './plan';
+import { makeStarter } from './catalogue';
 
 const key = 'powerplan-ng:plan:v1';
 export type SavedPlan = { items: Appliance[]; settings: Settings; fictional: boolean };
-
-function sample(): SavedPlan {
-  return { items: example(), settings: { ...defaultSettings }, fictional: true };
-}
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -47,15 +44,17 @@ export function usePlanSession(page: 'planner' | 'report') {
   const [storageAvailable, setStorageAvailable] = useState(true);
 
   useEffect(() => {
-    const loadExample = page === 'planner' && new URLSearchParams(location.search).get('example') === 'abuja';
+    const url = new URL(location.href);
+    const requested = url.searchParams.get('preset') ?? url.searchParams.get('example');
+    const starter = page === 'planner' && requested ? makeStarter(requested) : null;
     const previouslySaved = readPlan();
-    if (loadExample || (page === 'planner' && !previouslySaved)) {
-      const initial = sample();
+    if (starter || (page === 'planner' && !previouslySaved)) {
+      const initial = starter ?? makeStarter('abuja');
       setPlan(initial);
-      setStorageAvailable(persist(initial));
-      if (loadExample) {
-        const url = new URL(location.href);
+      if (initial) setStorageAvailable(persist(initial));
+      if (starter) {
         url.searchParams.delete('example');
+        url.searchParams.delete('preset');
         history.replaceState(history.state, '', url);
       }
     } else {

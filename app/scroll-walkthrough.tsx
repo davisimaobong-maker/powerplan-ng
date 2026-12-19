@@ -5,6 +5,7 @@ import { base } from '../lib/content';
 import { calculate, defaultSettings, example, fmt } from '../lib/plan';
 import { SiteLink as Link } from './shared';
 
+const roomLinks: Record<string,string> = { shop: 'shop', exterior: 'courtyard', facade: 'entrance', interior: 'recording-room' };
 const motionKey = 'powerplan-ng:ambient-motion';
 const path = (name: string) => base + '/walkthrough/' + name;
 const ambient = (name: string) => base + '/ambient/' + name;
@@ -45,7 +46,9 @@ function StaticStory() {
     <section><h2>Energy in an eight-hour outage</h2><p>Illustrative results from the fictional Abuja household.</p><Snapshot /></section>
     <div className="walk-static-grid">
       {chapters.filter(chapter => chapter.image && chapter.id !== 'opening').map(chapter => <figure key={chapter.id}>
-        <img src={chapter.image!} width={704} height={396} loading="lazy" alt="" />
+        {roomLinks[chapter.id]
+          ? <Link href={'/spaces/' + roomLinks[chapter.id] + '/'} className="static-space-link"><img src={chapter.image!} width={704} height={396} loading="lazy" alt="" /><span>Enter {chapter.copy} ↗</span></Link>
+          : <img src={chapter.image!} width={704} height={396} loading="lazy" alt="" />}
         <figcaption>{chapter.copy}</figcaption>
       </figure>)}
     </div>
@@ -76,13 +79,34 @@ export function ScrollWalkthrough() {
     const layers = [...surface.querySelectorAll<HTMLElement>('[data-walk-layer]')];
     const imageCache = new Map<string, HTMLImageElement>();
     let scheduled = 0;
-    let warmed = false;
+    const requested = new Set<string>();
+    const frames = {
+      shop: surface.querySelectorAll<HTMLImageElement>('[data-frames="shop"] img'),
+      studio: surface.querySelectorAll<HTMLImageElement>('[data-frames="studio"] img'),
+    };
+    const properties = new Map<string, string>();
+    let start = 0;
+    let travel = 1;
+    let width = 0;
+    let height = 0;
+    let lastProgress = -1;
+    let framesChanged = false;
+    let measure = true;
 
-    function preload() {
-      for (const type of ['shop', 'studio']) for (let index = 0; index <= 12; index++) {
+    function set(name: string, value: string) {
+      if (properties.get(name) === value) return;
+      surface!.style.setProperty(name, value);
+      properties.set(name, value);
+    }
+
+    function preload(type: keyof typeof frames) {
+      if (requested.has(type)) return;
+      requested.add(type);
+      for (let index = 0; index <= 12; index++) {
         const url = framePath(type, index);
         const image = new Image();
-        image.addEventListener('load', schedule, { once: true });
+        image.fetchPriority = 'low';
+        image.addEventListener('load', frameLoaded, { once: true });
         image.src = url;
         imageCache.set(url, image);
       }
@@ -91,41 +115,55 @@ export function ScrollWalkthrough() {
     function update() {
       scheduled = 0;
       if (!wrapper || !surface) return;
-      const height = wrapper.offsetHeight - surface.offsetHeight;
-      const t = clamp(-wrapper.getBoundingClientRect().top / Math.max(1,height));
-      surface.dataset.progress = String(t);
-      if (!warmed && t > .035) { warmed = true; preload(); }
+      if (measure) {
+        start = wrapper.getBoundingClientRect().top + scrollY;
+        width = surface.clientWidth;
+        height = surface.clientHeight;
+        travel = Math.max(1, wrapper.offsetHeight - height);
+        measure = false;
+      }
+      const t = clamp((scrollY - start) / travel);
+      if (t === lastProgress && !framesChanged) return;
+      lastProgress = t;
+      framesChanged = false;
+      if (t > .025 && t < .38) preload('shop');
+      if (t > .37 && t < .76) preload('studio');
       const active = chapters.find(chapter => t >= chapter.from && t < chapter.to) ?? chapters[0];
-      surface.dataset.scene = active.id;
+      if (surface.dataset.scene !== active.id) surface.dataset.scene = active.id;
       for (const layer of layers) {
         const chapter = chapters.find(item => item.id === layer.dataset.walkLayer);
         if (!chapter) continue;
         const fadeIn = chapter.from === 0 ? 1 : ease(phase(t, chapter.from - .016, chapter.from + .013));
         const fadeOut = 1 - ease(phase(t, chapter.to - .015, chapter.to + .014));
-        layer.style.setProperty('--layer', String(fadeIn * fadeOut));
+        const opacity = String(fadeIn * fadeOut);
+        if (layer.style.opacity !== opacity) layer.style.opacity = opacity;
+        const visibility = opacity === '0' && chapter.id !== active.id ? 'hidden' : 'visible';
+        if (layer.style.visibility !== visibility) layer.style.visibility = visibility;
         const isActive = chapter.id === active.id;
         if (layer.dataset.active !== String(isActive)) { layer.dataset.active = String(isActive); layer.inert = !isActive; }
       }
 
       const technical = ease(phase(t,.072,.147)) * (1 - ease(phase(t,.211,.241)));
-      surface.style.setProperty('--technical', String(technical));
-      surface.style.setProperty('--architecture-alpha', String(1 - ease(phase(t,.13,.223))));
+      set('--technical', String(technical));
+      set('--architecture-alpha', String(1 - ease(phase(t,.13,.223))));
       const crossing = ease(phase(t,.075,.195));
       const batteryX = t < .075 ? blend(63,25,ease(phase(t,.027,.075))) : blend(25,108,crossing);
-      surface.style.setProperty('--battery-x', batteryX + '%');
-      surface.style.setProperty('--battery-y', blend(43,61,ease(phase(t,.07,.17))) + '%');
+      set('--battery-x', batteryX * width / 100 + 'px');
+      set('--battery-y', blend(43,61,ease(phase(t,.07,.17))) * height / 100 + 'px');
       const faded = 1 - ease(phase(t,.169,.215));
-      surface.style.setProperty('--battery-alpha', String(faded));
-      surface.style.setProperty('--letter-rise', -18 * ease(phase(t,.035,.112)) + 'vh');
-      surface.style.setProperty('--architecture-scale', String(1 + .12 * ease(phase(t,0,.134))));
-      surface.style.setProperty('--facade-scale', String(1 + .15 * phase(t,.46,.602)));
-      surface.style.setProperty('--interior-light', String(ease(phase(t,.686,.755))));
-      surface.style.setProperty('--interior-still', String(ease(phase(t,.664,.698))));
-      surface.style.setProperty('--equipment-shift', blend(10,0,ease(phase(t,.753,.855))) + '%');
+      set('--battery-alpha', String(faded));
+      set('--letter-rise', -18 * ease(phase(t,.035,.112)) + 'vh');
+      set('--architecture-scale', String(1 + .12 * ease(phase(t,0,.134))));
+      set('--facade-scale', String(1 + .15 * phase(t,.46,.602)));
+      set('--room-drift', String(1 + .045 * ease(phase(t,.594,.768))));
+      set('--courtyard-depth', String(1 + .12 * ease(phase(t,.335,.505))));
+      set('--interior-light', String(ease(phase(t,.686,.755))));
+      set('--interior-still', String(ease(phase(t,.664,.698))));
+      set('--equipment-shift', blend(10,0,ease(phase(t,.753,.855))) + '%');
 
-      function sequence(name: string, progress: number) {
+      function sequence(name: keyof typeof frames, progress: number) {
         if (!surface) return;
-        const images = surface.querySelectorAll<HTMLImageElement>('[data-frames="' + name + '"] img');
+        const images = frames[name];
         const index = 12 * clamp(progress);
         const first = Math.floor(index);
         const second = Math.min(12,first + 1);
@@ -135,21 +173,25 @@ export function ScrollWalkthrough() {
           const cached = imageCache.get(url);
           if (element && cached?.complete && cached.naturalWidth && element.getAttribute('src') !== url) element.src = url;
         });
-        if (images[1]) images[1].style.opacity = String(index - first);
-        if (images[0]) images[0].style.opacity = '1';
+        const ready = images[0].getAttribute('src') === framePath(name, first)
+          && images[1].getAttribute('src') === framePath(name, second);
+        images[1].style.opacity = ready ? String(index - first) : '0';
       }
       if (t > .2 && t < .36) sequence('shop',ease(phase(t,.235,.325)));
       if (t > .562 && t < .708) sequence('studio',ease(phase(t,.596,.671)));
     }
     const schedule = () => { if (!scheduled) scheduled = requestAnimationFrame(update); };
     addEventListener('scroll',schedule,{ passive: true });
-    addEventListener('resize',schedule);
+    function frameLoaded() { framesChanged = true; schedule(); }
+    const resize = new ResizeObserver(() => { measure = true; frameLoaded(); });
+    resize.observe(wrapper);
+    resize.observe(surface);
     update();
     return () => {
       removeEventListener('scroll',schedule);
-      removeEventListener('resize',schedule);
+      resize.disconnect();
       cancelAnimationFrame(scheduled);
-      for (const image of imageCache.values()) image.removeEventListener('load', schedule);
+      for (const image of imageCache.values()) image.removeEventListener('load', frameLoaded);
     };
   }, [enabled]);
 
@@ -157,6 +199,7 @@ export function ScrollWalkthrough() {
     const next = !off;
     setOff(next);
     try { localStorage.setItem(motionKey,next ? 'off' : 'on'); } catch {}
+    window.dispatchEvent(new Event('powerplan-motion-change'));
   }
 
   return <div className="walkthrough" data-motion={enabled ? 'on' : 'off'}>
@@ -179,21 +222,21 @@ export function ScrollWalkthrough() {
           <Link href="#energy-overview">Explore the numbers ↓</Link>
         </section>
         <section className="walk-shot walk-shop" data-walk-layer="shop">
-          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div>
+          <div className="walk-shot-copy"><p>Neighbourhood shop</p><h2>See what stays on.</h2></div><Link className="walk-room-link" href="/spaces/shop/">Enter the shop ↗</Link>
           <div className="walk-frame" data-frames="shop"><img src={framePath('shop',0)} alt="Concept cutaway of a neighbourhood shop" /><img src={framePath('shop',0)} alt="" /></div>
         </section>
         <section className="walk-shot walk-exterior" data-walk-layer="exterior">
           <img src={ambient('abuja-evening.jpg')} alt="Fictional Abuja courtyard at blue hour" />
-          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div>
+          <div className="walk-shot-copy"><p>Abuja · Blue hour</p><h2>When the grid goes quiet.</h2></div><Link className="walk-room-link" href="/spaces/courtyard/">Enter the courtyard ↗</Link>
         </section>
         <section className="walk-shot walk-facade" data-walk-layer="facade">
           <img src={ambient('abuja-facade.jpg')} alt="Closer view of the same courtyard entrance" />
-          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div>
+          <div className="walk-shot-copy"><p>Courtyard · Entrance</p><h2>In closer.</h2></div><Link className="walk-room-link" href="/spaces/entrance/">Explore the entrance ↗</Link>
         </section>
         <section className="walk-shot walk-interior" data-walk-layer="interior">
           <div className="walk-frame" data-frames="studio"><img src={framePath('studio',0)} alt="Recording room roof opening to reveal its equipment" /><img src={framePath('studio',0)} alt="" /></div>
           <div className="walk-room-light"><img src={ambient('studio-grid-off.jpg')} alt="" /><img src={ambient('studio-backed.jpg')} alt="" /></div>
-          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div>
+          <div className="walk-shot-copy"><p>Recording room · Same camera, two lighting states</p><h2>From grid off to backup on.</h2></div><Link className="walk-room-link" href="/spaces/recording-room/">Enter recording room ↗</Link>
         </section>
         <section className="walk-shot walk-equipment" data-walk-layer="equipment">
           <div className="walk-diagonal" aria-hidden="true" />

@@ -1,0 +1,98 @@
+.planner-studio {
+  --workspace-cool:#eaf3fa;
+  --workspace-panel:#fcfeff;
+  --workspace-line:#a8bdcf;
+}
+.planner-studio .editor .panel {
+  background:linear-gradient(145deg,#fcfeff,#e9f3fb);
+  box-shadow:0 11px 26px #1c45651b,inset 0 1px 0 #fff;
+  border:1px solid var(--workspace-line);
+  border-radius:19px;
+}
+.planner-studio .comparison {
+  background:radial-gradient(ellipse at 100% 0%,#204763,transparent 72%),#101e31;
+  border-radius:19px;
+  box-shadow:0 12px 28px #15274328;
+}
+.planner-studio .plans .plan {
+  border-radius:13px;
+}
+.planner-studio .comparison .primary {
+  background:linear-gradient(155deg,#f5fbff,#ddefec);
+  color:#14303b;border-color:#a9c9cf;
+}
+.planner-studio .comparison .primary :is(dt,.nominal){color:#405965}
+.planner-studio .appliance {
+  border-radius:15px;
+  box-shadow:0 5px 12px #223e5612;
+}
+.planner-studio .field input,.catalogue-fields :is(input,select) {
+  border-radius:10px;
+  border-color:#8ba5b7;
+  background:#fff;
+  color:#172d39;
+}
+.planner-studio .safety {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  background:linear-gradient(120deg,#12354b,#193746);
+  color:#eef7fb;
+  border:1px solid #7f9eaa;
+  border-inline-start:5px solid #9fd9cd;
+  border-radius:15px;
+  box-shadow:0 8px 20px #12354b27;
+}
+.planner-studio .safety strong{color:#c5f2de}
+.catalogue-picker {
+  padding:12px;
+  margin:0 0 14px;
+  border:1px solid #9db5c7;
+  border-radius:13px;
+  background:#f8fcff;
+}
+.catalogue-picker summary {
+  cursor:pointer;
+  font-weight:730;
+  color:#15364e;
+  padding:8px 4px;
+}
+.catalogue-picker summary span{float:right;color:#2d6576}
+.catalogue-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:7px;margin-top:10px}
+.catalogue-fields label{display:grid;gap:4px;min-width:0;font-size:.83rem;font-weight:650}
+.catalogue-fields select{font:inherit;width:100%;min-width:0;min-height:44px;padding:6px}
+.catalogue-fields button:not(:disabled){background:#17394f;color:white;border-color:#17394f}
+.catalogue-picker p{margin:8px 0 0;font-size:.85rem}
+.catalogue-status:empty{display:none}
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:18px 0}
+.scenario-grid article,.scenario-hero,.space-hero {
+  background:linear-gradient(155deg,#fbfdff,#e5f0f9);
+  border:1px solid #b2c9db;border-radius:16px;padding:clamp(14px,3vw,28px);
+  box-shadow:0 8px 18px #132c4514;
+}
+.scenario-hero,.space-hero{margin-bottom:19px}
+.scenario-grid h2{font-size:1.28rem}
+.scenario-grid a,.space-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:690;color:#174d6d}
+.scenario-note{font-size:.85rem;color:#486270;margin:8px 0 0}
+.scenario-loads{list-style:none;margin:0 0 19px;padding:0;max-width:650px}
+.scenario-loads li{display:flex;gap:8px;justify-content:space-between;padding:8px;border-bottom:1px solid #bfd2dc}
+.scenario-loads span{text-align:right;color:#486270;font-size:.84rem}
+.space-hero{display:grid;gap:14px;align-items:center}
+.space-hero img{display:block;width:100%;height:auto;object-fit:cover;border-radius:12px}
+.space-links{display:flex;flex-wrap:wrap;gap:5px 14px}
+.walk-room-link{
+  position:absolute;right:clamp(13px,5vw,60px);bottom:clamp(13px,5vh,50px);
+  z-index:5;display:inline-flex;align-items:center;min-height:44px;padding:7px 15px;
+  border-radius:999px;background:#13364a;color:white;font-weight:700;text-decoration:none;
+  border:1px solid #adcedb;box-shadow:0 4px 18px #081a2950;
+}
+.walk-room-link:hover{background:#23526b;}
+.walk-room-link::before{content:"";position:absolute;right:0;bottom:0;width:100vw;height:100svh;z-index:-1}
+.walk-room-link:focus-visible{outline-color:#ffdc9f;outline-offset:3px}
+.static-space-link{display:block;color:#1d4560;font-weight:650}
+.static-space-link span{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px}
+@media(min-width:740px){.space-hero{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.catalogue-fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ .walk-exterior > img{transform:scale(var(--courtyard-depth,1));transform-origin:58% 56%}
+ .walk-interior .walk-room-light{transform:scale(var(--room-drift,1));transform-origin:52% 54%}
+}

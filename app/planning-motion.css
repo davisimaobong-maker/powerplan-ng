@@ -1,0 +1,66 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-planning-motion] [data-planning-entered] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-planning-motion] [data-planning-entered]::after {
+    content: "";
+    position: absolute;
+    inset: 1px 3px auto;
+    height: 2px;
+    z-index: 1;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, #409bc5, #b2eedf, transparent);
+    pointer-events: none;
+    animation: planning-trace 2.6s ease-in-out infinite;
+  }
+
+  [data-planning-motion] [data-planning-entered]:not([data-planning-visible])::after,
+  [data-planning-motion] .space-hero[data-planning-entered]:not([data-planning-visible]) img {
+    animation-play-state: paused;
+  }
+
+  [data-planning-motion] :is(.plan:nth-child(2), .scenario-grid article:nth-child(even), .scenario-loads li:nth-child(even))::after {
+    animation-delay: 460ms;
+  }
+
+  [data-planning-motion] .catalogue-picker[open] .catalogue-fields {
+    animation: planning-reveal 200ms ease-out both;
+  }
+
+  [data-planning-motion] .space-hero[data-planning-entered] img {
+    animation: planning-camera 5s ease-in-out infinite alternate;
+  }
+
+  [data-planning-motion] .scenario-grid [data-planning-entered],
+  [data-planning-motion] .scenario-hero[data-planning-entered] {
+    animation: planning-reveal 300ms ease-out both;
+  }
+
+  [data-planning-motion] .walkthrough[data-motion="on"] [data-active="true"] .walk-room-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 40%, #a6e6e455 50%, transparent 60%) 100% 0 / 300% 100%;
+    animation: planning-trace 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes planning-trace {
+  0% { transform: translateX(-22%) scaleX(.45); opacity: 0; }
+  22%, 60% { opacity: .9; }
+  85%, 100% { transform: translateX(22%) scaleX(.45); opacity: 0; }
+}
+
+@keyframes planning-reveal {
+  from { opacity: .62; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes planning-camera {
+  from { scale: .98; }
+  to { scale: 1; }
+}

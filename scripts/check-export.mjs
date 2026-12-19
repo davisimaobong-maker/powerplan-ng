@@ -9,6 +9,16 @@ const routes = new Map([
   ['examples/abuja/', 'Eight hours, five everyday loads'],
   ['report/', 'Installer report'],
   ['method/', 'How the estimates work'],
+  ['homes/', 'Find a plan that fits'],
+  ['homes/student/', 'Student'],
+  ['homes/family/', 'Family household'],
+  ['homes/solo/', 'Living alone'],
+  ['homes/solo-women/', 'Living alone'],
+  ['homes/solo-men/', 'Living alone'],
+  ['spaces/courtyard/', 'Abuja courtyard'],
+  ['spaces/entrance/', 'Courtyard entrance'],
+  ['spaces/recording-room/', 'Recording room'],
+  ['spaces/shop/', 'Neighbourhood shop'],
 ]);
 const checked = new Set();
 for (const [route, heading] of routes) {
@@ -35,7 +45,7 @@ for (const name of ['abuja-evening', 'abuja-facade', 'studio-grid-off', 'studio-
   const still = await stat(resolve(root, 'ambient', name + '.jpg'));
   if (!still.isFile() || still.size > 180_000) throw new Error('Unavailable or oversized still: ' + name);
 }
-console.log('Verified five Pages routes, ' + checked.size + ' linked exports, and four lightweight motion loops under ' + prefix);
+console.log('Verified the Pages routes, ' + checked.size + ' linked exports, and four lightweight motion loops under ' + prefix);
 for (const scene of ['shop', 'studio']) {
   for (let index = 0; index <= 12; index++) {
     const name = scene + '-' + String(index).padStart(2, '0') + '.jpg';

@@ -7,6 +7,8 @@ import { usePlanSession } from '../../lib/plan-session';
 import { PlanCard, SafetyNote } from '../shared';
 import { RouteHero } from '../route-hero';
 import { ApplianceMark } from '../appliance-mark';
+import { CataloguePicker } from './catalogue-picker';
+import { fromCatalogue, type ApplianceKey } from '../../lib/catalogue';
 
 const settingsLabels: Record<keyof Settings, string> = {
   window: 'Outage window (h)', battery: 'Comparison battery (nominal kWh)', usable: 'Usable battery fraction (%)',
@@ -38,10 +40,18 @@ export function Planner() {
   function setItem(id: string, patch: Partial<Appliance>) {
     if (plan) update({ ...plan, items: plan.items.map(item => item.id === id ? { ...item, ...patch } : item) });
   }
+  function addFromCatalogue(key: ApplianceKey) {
+    if (!plan) return;
+    const item = fromCatalogue(key, crypto.randomUUID());
+    const windowHours = Number(plan.settings.window);
+    if (Number.isFinite(windowHours) && windowHours > 0 && Number(item.hours) > windowHours) item.hours = String(windowHours);
+    update({ ...plan, items: [...plan.items, item] });
+  }
+
   return <main id="content" className="shell inner-page workflow-page planner-studio">
     <p className="breadcrumbs"><Link href="/">Home</Link> / Planner</p>
     <RouteHero title="Outage planner" description="Compare the loads you need with everything you choose to run." scene="courtyard">
-      <div className="actions"><Link className="button" href="/examples/abuja/">Load Abuja example <span aria-hidden="true">↗</span></Link><Link className="button solid" href="/report/">Open installer report <span aria-hidden="true">↗</span></Link></div>
+      <div className="actions"><Link className="button" href="/examples/abuja/">Load Abuja example <span aria-hidden="true">↗</span></Link><Link className="button" href="/homes/">Household plans <span aria-hidden="true">↗</span></Link><Link className="button solid" href="/report/">Open installer report <span aria-hidden="true">↗</span></Link></div>
     </RouteHero>
     {!plan ? <p role="status">Opening your planner…</p> : <>
       {!storageAvailable && <p className="issue" role="status">This browser could not save the plan. Edits may be lost when you leave this page.</p>}
@@ -68,7 +78,7 @@ export function Planner() {
               <button type="button" onClick={() => update({ ...plan, items: [], fictional: false })}>Clear loads</button>
             </div></div>
             <p className="muted">Enter the equivalent hours actually running. A fridge’s compressor can run for only part of the time it is plugged in.</p>
-            {rows.length === 0 && <p>Add an appliance or <Link href="/examples/abuja/">open the example</Link>.</p>}
+            <CataloguePicker onAdd={addFromCatalogue} />{rows.length === 0 && <p>Add an appliance or <Link href="/examples/abuja/">open the example</Link>.</p>}
             {rows.map(row => <fieldset className="appliance" key={row.id}>
               <legend><ApplianceMark name={row.name} />{row.name.trim() || 'Unnamed appliance'}</legend>
               <div className="row-controls">
