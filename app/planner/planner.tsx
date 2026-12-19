@@ -6,6 +6,7 @@ import { calculate, fmt, type Appliance, type Settings } from '../../lib/plan';
 import { usePlanSession } from '../../lib/plan-session';
 import { PlanCard, SafetyNote } from '../shared';
 import { RouteHero } from '../route-hero';
+import { ApplianceMark } from '../appliance-mark';
 
 const settingsLabels: Record<keyof Settings, string> = {
   window: 'Outage window (h)', battery: 'Comparison battery (nominal kWh)', usable: 'Usable battery fraction (%)',
@@ -37,7 +38,7 @@ export function Planner() {
   function setItem(id: string, patch: Partial<Appliance>) {
     if (plan) update({ ...plan, items: plan.items.map(item => item.id === id ? { ...item, ...patch } : item) });
   }
-  return <main id="content" className="shell inner-page workflow-page">
+  return <main id="content" className="shell inner-page workflow-page planner-studio">
     <p className="breadcrumbs"><Link href="/">Home</Link> / Planner</p>
     <RouteHero title="Outage planner" description="Compare the loads you need with everything you choose to run." scene="courtyard">
       <div className="actions"><Link className="button" href="/examples/abuja/">Load Abuja example <span aria-hidden="true">↗</span></Link><Link className="button solid" href="/report/">Open installer report <span aria-hidden="true">↗</span></Link></div>
@@ -57,7 +58,7 @@ export function Planner() {
         </section>
         <div className="editor">
           <section className="panel" aria-labelledby="assumptions"><h2 id="assumptions">Battery &amp; outage assumptions</h2>
-            <div className="setting-grid">{(Object.keys(settingsLabels) as (keyof Settings)[]).map(key =>
+            <p className="muted assumption-note">Set the outage duration first. Both plans use the same battery, usable fraction, and inverter efficiency.</p><div className="setting-grid">{(Object.keys(settingsLabels) as (keyof Settings)[]).map(key =>
               <NumberField key={key} label={settingsLabels[key]} value={plan.settings[key]} issue={issues[key]}
                 onChange={value => update({ ...plan, settings: { ...plan.settings, [key]: value } })} />)}
             </div></section>
@@ -69,7 +70,7 @@ export function Planner() {
             <p className="muted">Enter the equivalent hours actually running. A fridge’s compressor can run for only part of the time it is plugged in.</p>
             {rows.length === 0 && <p>Add an appliance or <Link href="/examples/abuja/">open the example</Link>.</p>}
             {rows.map(row => <fieldset className="appliance" key={row.id}>
-              <legend>{row.name.trim() || 'Unnamed appliance'}</legend>
+              <legend><ApplianceMark name={row.name} />{row.name.trim() || 'Unnamed appliance'}</legend>
               <div className="row-controls">
                 <label><input type="checkbox" checked={row.enabled} onChange={event => setItem(row.id, { enabled: event.target.checked })} /> Include <span className="sr-only">{row.name}</span></label>
                 <label><input type="checkbox" checked={row.essential} onChange={event => setItem(row.id, { essential: event.target.checked })} /> Essential <span className="sr-only">{row.name}</span></label>

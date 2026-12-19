@@ -22,7 +22,12 @@ export function EnergyDashboard() {
         {plans.map(choice => <button type="button" key={choice.id} aria-pressed={id === choice.id} onClick={() => setId(choice.id)}>{choice.label}</button>)}
       </div>
     </div>
-    <div className="console-metrics" aria-live="polite">
+    <ol className="energy-sequence" aria-label="Energy conversion for the selected example">
+      <li><span>Nominal battery required</span><strong>{fmt(plan.nominalKWh, 3)} kWh</strong></li>
+      <li><span>Usable battery energy</span><strong>{fmt(plan.usableKWh, 3)} kWh DC</strong></li>
+      <li><span>Delivered to appliances</span><strong>{fmt(plan.wh / 1000, 3)} kWh AC</strong></li>
+    </ol>
+    <div key={id} className="console-metrics" aria-live="polite">
       <article className="console-panel metric"><h3>Nominal battery required</h3><strong>{fmt(plan.nominalKWh, 3)} <small>kWh</small></strong><p>{fmt(plan.usableKWh, 3)} kWh usable battery energy</p></article>
       <article className="console-panel metric"><h3>Appliance energy</h3><strong>{fmt(plan.wh / 1000, 3)} <small>kWh AC</small></strong><p>Delivered over the shared outage window</p></article>
       <article className="console-panel metric"><h3>Continuous inverter target</h3><strong>{fmt(plan.continuousW, 1)} <small>W</small></strong><p>{fmt(plan.peakW, 1)} W estimated startup peak</p></article>

@@ -4,7 +4,7 @@ import { resolve, sep } from 'node:path';
 const prefix = '/website-practices/';
 const root = resolve('out');
 const routes = new Map([
-  ['', 'Plan power for'],
+  ['', 'Plan power for what matters'],
   ['planner/', 'Outage planner'],
   ['examples/abuja/', 'Eight hours, five everyday loads'],
   ['report/', 'Installer report'],
@@ -24,12 +24,15 @@ for (const [route, heading] of routes) {
     checked.add(url);
   }
 }
-for (const name of ['courtyard', 'shop', 'equipment', 'courtyard-motion-poster']) {
-  if (!(await stat(resolve(root, 'editorial', name + '.jpg'))).isFile()) throw new Error('Missing Blender derivative: ' + name);
+for (const name of ['suspended-assembly', 'neighbourhood-shop', 'recording-room', 'everyday-essentials']) {
+  const still = await stat(resolve(root, 'ambient', name + '.jpg'));
+  const loop = await stat(resolve(root, 'ambient', name + '.mp4'));
+  if (!still.isFile() || !loop.isFile() || still.size > 180_000 || loop.size < 10_000 || loop.size > 360_000) {
+    throw new Error('Unavailable or oversized scene assets: ' + name);
+  }
 }
-console.log('Verified five Pages routes and ' + checked.size + ' linked exports under ' + prefix);
-const motion = await stat(resolve(root, 'editorial/courtyard-motion.mp4'));
-if (!motion.isFile() || motion.size < 10_000 || motion.size > 1_500_000) {
-  throw new Error('The motion clip is missing, incomplete, or exceeds the cover asset budget.');
+for (const name of ['abuja-evening', 'abuja-facade', 'studio-grid-off', 'studio-backed']) {
+  const still = await stat(resolve(root, 'ambient', name + '.jpg'));
+  if (!still.isFile() || still.size > 180_000) throw new Error('Unavailable or oversized still: ' + name);
 }
-console.log('Verified cover motion (' + motion.size + ' bytes).');
+console.log('Verified five Pages routes, ' + checked.size + ' linked exports, and four lightweight motion loops under ' + prefix);

@@ -26,7 +26,7 @@ export function Report() {
   const results = calculation?.results;
 
   if (!ready || !plan || !plan.items.length || !results?.all || !results.essentials) {
-    return <main id="content" className="shell inner-page report-page workflow-page">
+    return <main id="content" className="shell inner-page report-page workflow-page report-studio">
       <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
       <RouteHero title="Installer report" scene="shop" />
       {!ready ? <p role="status">Opening your report…</p> : <div className="panel empty">
@@ -74,10 +74,19 @@ export function Report() {
     }
   }
 
-  return <main id="content" className="shell inner-page report-page workflow-page">
+  function downloadReport() {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'PowerPlan-NG-installer-report.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus('Report downloaded.');
+  }
+  return <main id="content" className="shell inner-page report-page workflow-page report-studio">
     <p className="breadcrumbs"><Link href="/planner/">← Back to planner</Link></p>
     <RouteHero title="Installer report" description={source} scene="shop">
-      <div className="actions report-actions"><button onClick={copy}>Copy report</button><button className="solid" onClick={() => window.print()}>Print / Save PDF</button></div>
+      <div className="actions report-actions"><button onClick={copy}>Copy report</button><button onClick={downloadReport}>Download text</button><button className="solid" onClick={() => window.print()}>Print / Save PDF</button></div>
     </RouteHero>
     <p className="copy-status" role="status">{status}</p>
     {showText && <textarea className="report-fallback" ref={fallback} aria-label="Copyable report text" readOnly value={text} rows={10} />}

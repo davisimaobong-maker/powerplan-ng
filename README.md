@@ -15,7 +15,7 @@ npm run typecheck
 npm run preview
 ```
 
-Development opens at http://localhost:3000/website-practices/. Production preview opens at http://127.0.0.1:4173/website-practices/. The landing and example pages use original Blender concept stills of fictional Abuja-inspired settings. The repository contains optimized web images only. The images do not depict actual properties or installations. The cover also uses an original silent Blender clip. Its poster is shown when reduced motion is requested, and the animation can be played or paused explicitly.
+Development opens at http://localhost:3000/website-practices/. Production preview opens at http://127.0.0.1:4173/website-practices/. The landing and example pages use original Blender concept stills of fictional Abuja-inspired settings. The repository contains optimized web images only. The images do not depict actual properties or installations. The landing uses original silent Blender loops and first-frame posters. The page-level Ambient motion control pauses all decorative landing motion and remembers the setting in the browser. Reduced-motion preferences keep the scenes static.
 
 ## Reference calculation
 
