@@ -82,6 +82,7 @@ export function ScrollWalkthrough() {
       for (const type of ['shop', 'studio']) for (let index = 0; index <= 12; index++) {
         const url = framePath(type, index);
         const image = new Image();
+        image.addEventListener('load', schedule, { once: true });
         image.src = url;
         imageCache.set(url, image);
       }
@@ -148,6 +149,7 @@ export function ScrollWalkthrough() {
       removeEventListener('scroll',schedule);
       removeEventListener('resize',schedule);
       cancelAnimationFrame(scheduled);
+      for (const image of imageCache.values()) image.removeEventListener('load', schedule);
     };
   }, [enabled]);
 
