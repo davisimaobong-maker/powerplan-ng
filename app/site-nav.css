@@ -15,7 +15,7 @@
   border:1px solid #35545f;
   box-shadow:0 2px 10px #020b11a6;
 }
-.top .top-inner::before{
+:is(.top .top-inner,.motion-surface)::before{
   content:"";
   position:absolute;
   pointer-events:none;
@@ -53,7 +53,7 @@
   clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
   opacity:0;
 }
-.top .top-inner::after{
+:is(.top .top-inner,.motion-surface)::after{
   content:"";
   pointer-events:none;
   position:absolute;
@@ -68,8 +68,8 @@
 }
 @property --beam {syntax:"<percentage>";inherits:false;initial-value:4%}
 @media(prefers-reduced-motion:no-preference){
-  .top .top-inner::before{animation:header-light-sweep 2200ms cubic-bezier(.23,.65,.26,1) both}
-  .top .top-inner::after{animation:header-beam 2200ms cubic-bezier(.32,.1,.38,1) both}
+  :is(.top .top-inner,.motion-surface[data-entered=true])::before{animation:header-light-sweep 2200ms cubic-bezier(.23,.65,.26,1) both}
+  :is(.top .top-inner,.motion-surface[data-entered=true])::after{animation:header-beam 2200ms cubic-bezier(.32,.1,.38,1) both}
   .top .brand span::after{animation:header-spark 740ms 1080ms ease-out both}
   .top .brand:is(:hover,:focus-visible) span::after{animation:header-spark-replay 600ms ease-out both}
   @keyframes header-light-sweep{
@@ -103,3 +103,36 @@
   .top nav a{padding-inline:clamp(4px,1.7vw,9px);font-size:clamp(.71rem,3vw,.88rem)}
 }
 @media print{.top{display:none}}
+
+.motion-surface {
+  position:relative;
+  isolation:isolate;
+  width:fit-content;
+  max-width:100%;
+  border:1px solid #35545f;
+  border-radius:14px;
+  background:#0c2028;
+  color:#edf8f0;
+}
+.motion-surface a{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 11px;
+  border-radius:11px;
+  color:#edf8f0;
+  font-weight:650;
+  text-decoration:none;
+}
+.motion-surface a:hover{background:#243f47;color:#e7ffc7}
+.motion-surface a:focus-visible{outline-color:#c7f48a;outline-offset:-3px}
+.method-breadcrumb{margin-bottom:12px}
+.method-breadcrumb nav{gap:0;font-size:.84rem}
+.method-breadcrumb nav>span[aria-current]{padding-inline:10px;color:#c7f48a}
+.method-breadcrumb nav>span[aria-hidden]{color:#a7bcb9}
+.method-planner-cta a{padding-inline:16px;color:#e7ffc7}
+.method-planner-cta a span{color:#c7f48a}
+.footer-motion nav{gap:2px;padding:3px;justify-content:flex-start}
+.footer-motion nav a{font-size:clamp(.77rem,2.9vw,.88rem);padding-inline:clamp(7px,2vw,12px)}
+@media print{.motion-surface{display:none}}

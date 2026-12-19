@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { base, caution } from '../lib/content';
 import { fmt, type Plan } from '../lib/plan';
+import { MotionSurface } from './motion-surface';
 
 export function Artwork({ name, alt, priority = false }: { name: string; alt: string; priority?: boolean }) {
   return <img src={base + '/editorial/' + name + '.jpg'} width={1120} height={700}
@@ -34,5 +35,5 @@ export function SiteLink({ href, ...props }: Omit<ComponentProps<'a'>, 'href'> &
 }
 
 export function Footer() {
-  return <footer className="site-footer"><div className="shell footer-inner"><p><strong>PowerPlan NG</strong><br/>Outage planning for Nigerian homes and small shops.</p><nav aria-label="Footer"><SiteLink href="/planner/">Planner</SiteLink><SiteLink href="/examples/abuja/">Abuja example</SiteLink><SiteLink href="/method/">Methodology</SiteLink></nav></div></footer>;
+  return <footer className="site-footer"><div className="shell footer-inner"><p><strong>PowerPlan NG</strong><br/>Outage planning for Nigerian homes and small shops.</p><MotionSurface className="footer-motion"><nav aria-label="Footer"><SiteLink href="/planner/">Planner</SiteLink><SiteLink href="/examples/abuja/">Abuja example</SiteLink><SiteLink href="/method/">Methodology</SiteLink></nav></MotionSurface></div></footer>;
 }
