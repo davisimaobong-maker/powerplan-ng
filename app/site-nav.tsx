@@ -2,7 +2,7 @@
 import { SiteLink as Link } from './shared';
 import { usePathname } from 'next/navigation';
 
-const links = [['/planner/', 'Planner'], ['/examples/abuja/', 'Abuja example'], ['/method/', 'Method'], ['/report/', 'Report']] as const;
+const links = [['/planner/', 'Planner'], ['/setup/', 'Household setup'], ['/examples/abuja/', 'Abuja example'], ['/method/', 'Method'], ['/report/', 'Report']] as const;
 export function SiteNav() {
   const active = usePathname();
   return <header className="top"><div className="shell top-inner">

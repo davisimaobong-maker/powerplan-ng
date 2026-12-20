@@ -69,9 +69,9 @@ const everyday = ['fan', 'led', 'phone', 'router', 'laptop', 'fridge'] as const;
 export const profiles = {
   student: { title: 'Student & university living', copy: 'Start with the devices you use to study, stay connected, and get through an outage.', keys: ['laptop', 'phone', 'fan', 'led', 'router'], required: 4 },
   family: { title: 'Family household', copy: 'Prioritize cold storage, lighting, ventilation, and connectivity. Add cooking or laundry loads when you need them.', keys: ['fridge', 'freezer', 'fan', 'led', 'router', 'phone', 'tv', 'washer', 'pump'], required: 6 },
-  solo: { title: 'Living alone', copy: 'Start with a compact plan and choose the loads that fit your own routine.', keys: [...everyday], required: 4 },
-  'solo-women': { title: 'Living alone · Women', copy: 'A flexible solo-living starting point. Choose the equipment you actually use and set your own priorities.', keys: [...everyday], required: 4 },
-  'solo-men': { title: 'Living alone · Men', copy: 'A flexible solo-living starting point. Choose the equipment you actually use and set your own priorities.', keys: [...everyday], required: 4 },
+  solo: { title: 'Lights, fan and connectivity', copy: 'Prioritize lighting, a fan, phone charging and an internet connection. Add larger loads as needed.', keys: [...everyday], required: 4 },
+  'work-from-home': { title: 'Working from home', copy: 'Keep your laptop, internet, phone and desk lighting available during a power cut.', keys: ['laptop','router','phone','lamp','fan','fridge'], required: 5 },
+  'cold-storage': { title: 'Cold storage first', copy: 'Give the fridge and freezer first priority, then decide how much capacity is left for comfort and connectivity.', keys: ['fridge','freezer','led','router','fan'], required: 3 },
 } satisfies Record<string, { title: string; copy: string; keys: ApplianceKey[]; required: number }>;
 
 export const spaces = {
@@ -84,8 +84,16 @@ export const spaces = {
 type Starter = { title: string; keys: readonly ApplianceKey[]; required: number };
 const starters: Record<string, Starter> = { ...profiles, ...spaces };
 
+export const legacyProfiles: Record<string, keyof typeof profiles> = { 'solo-women': 'solo', 'solo-men': 'solo' };
+
+export function resolveProfile(key: string) {
+  return Object.hasOwn(legacyProfiles,key) ? legacyProfiles[key] : key;
+}
+
+
 export function makeStarter(key: string) {
   if (key === 'abuja') return { starterTitle: 'Fictional Abuja household', items: example(), settings: { ...defaultSettings }, fictional: true };
+  key = resolveProfile(key);
   if (!Object.hasOwn(starters, key)) return null;
   const preset = starters[key];
   return { starterTitle: preset.title, items: preset.keys.map((id, index) => fromCatalogue(id, key + '-' + id, index < preset.required)), settings: { ...defaultSettings }, fictional: true };

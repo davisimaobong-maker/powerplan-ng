@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { type Appliance, type Settings, defaultSettings } from './plan';
-import { makeStarter } from './catalogue';
+import { makeStarter, profiles } from './catalogue';
 
 const key = 'powerplan-ng:plan:v1';
 export type SavedPlan = { items: Appliance[]; settings: Settings; fictional: boolean; starterTitle?: string };
@@ -24,7 +24,11 @@ function isSavedPlan(value: unknown): value is SavedPlan {
 function readPlan() {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return isSavedPlan(value) ? value : null;
+    if (!isSavedPlan(value)) return null;
+    if (value.starterTitle === 'Living alone · Women' || value.starterTitle === 'Living alone · Men' || value.starterTitle === 'Living alone') {
+      return { ...value, starterTitle: profiles.solo.title };
+    }
+    return value;
   } catch {
     return null;
   }

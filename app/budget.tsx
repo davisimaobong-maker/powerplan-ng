@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { SiteLink as Link } from './shared';
 import { calculate, defaultSettings, example, fmt, type Appliance, type Settings } from '../lib/plan';
 
 const fields = [
@@ -23,7 +24,7 @@ export function Budget({items, settings, overview = false}: {items?: Appliance[]
   const share = full?.wh ? Math.min(100, Math.round((results?.essentials?.wh ?? 0) / full.wh * 100)) : 0;
   return <section className="budget-tool" aria-labelledby="budget-title">
     <h2 id="budget-title">What can your budget keep on?</h2>
-    <p>Try the example equipment or enter the prices and ratings from a quote.</p>
+    <p>Try the example equipment or enter the prices and ratings from a quote. <Link href="/setup/#equipment">Compare equipment sizes and prices</Link>.</p>
     {overview && <div className="budget-overview" aria-label="Estimated energy overview">
       <article><h3>Total energy</h3><strong>{full ? fmt(full.wh / 1000, 3) + ' kWh' : 'Unavailable'}</strong><p>Energy used in the example power cut</p></article>
       <article><h3>Battery energy available</h3><strong>{results ? fmt(results.comparisonAC, 3) + ' kWh' : 'Unavailable'}</strong><p>Energy the battery can deliver to appliances</p></article>
