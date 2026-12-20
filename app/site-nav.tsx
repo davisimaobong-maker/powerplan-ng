@@ -3,7 +3,7 @@ import { SiteLink as Link } from './shared';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-const links = [['/planner/', 'Planner'], ['/setup/', 'Household setup'], ['/examples/abuja/', 'Abuja example'], ['/method/', 'Method'], ['/report/', 'Report']] as const;
+const links = [['/planner/', 'Planner'], ['/setup/', 'Household setup'], ['/prepaid/', 'Prepaid demo'], ['/examples/abuja/', 'Abuja example'], ['/method/', 'Method'], ['/report/', 'Report']] as const;
 export function SiteNav() {
   const active = usePathname();
   const [open, setOpen] = useState(false);

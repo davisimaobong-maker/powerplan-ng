@@ -7,6 +7,7 @@ const routes = new Map([
   ['', 'PowerPlan'],
   ['planner/', 'Outage planner'],
   ['setup/', 'Plan your household power setup'],
+  ['prepaid/', 'Abuja prepaid electricity demo'],
   ['examples/abuja/', 'Eight hours, five everyday loads'],
   ['report/', 'Installer report'],
   ['method/', 'How the estimates work'],
