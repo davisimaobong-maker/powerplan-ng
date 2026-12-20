@@ -8,7 +8,10 @@ const products = (Object.keys(catalogue) as ApplianceKey[])
 const groups = [...new Set(products.map(key => catalogue[key].group))].sort();
 const aliases: Partial<Record<ApplianceKey, string>> = { tv: 'tv', ev: 'ev vehicle car charger', ac: 'ac', kettle: 'electric kettle' };
 
-export function CataloguePicker({ onAdd }: { onAdd: (key: ApplianceKey) => void }) {
+export function CataloguePicker({ onAdd, usage = 'backup' }: {
+  onAdd: (key: ApplianceKey) => void;
+  usage?: 'backup' | 'prepaid';
+}) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const [choice, setChoice] = useState<ApplianceKey | ''>('');
@@ -45,7 +48,9 @@ export function CataloguePicker({ onAdd }: { onAdd: (key: ApplianceKey) => void 
         onAdd(selected);
         setAnnouncement(catalogue[selected].name + ' added to your plan.');
       }}>{selected ? 'Add ' + catalogue[selected].name : 'Add to plan'}</button>
-      {selected && <p>{catalogue[selected].watts ? 'Check the sample rating against your appliance label.' : 'Enter the charger’s rated AC input in watts. Ask a qualified installer to check whether your backup system can support it.'}</p>}
+      {selected && <p>{catalogue[selected].watts ? 'Check the sample rating against your appliance label.' : usage === 'prepaid'
+        ? 'Enter the charger’s input in watts from its label or manual.'
+        : 'Enter the charger’s rated AC input in watts. Ask a qualified installer to check whether your backup system can support it.'}</p>}
     </div>
     <p role="status" className="catalogue-status">{announcement}</p>
   </details>;

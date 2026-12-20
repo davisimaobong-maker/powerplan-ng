@@ -13,4 +13,10 @@ test('daily usage includes quantity and accepts up to 24 running hours', () => {
   assert.equal(dailyEnergy(9, 4, '5'), .18);
   assert.equal(dailyEnergy(120, 1, '24'), 2.88);
   assert.equal(dailyEnergy(120, 1, '25'), null);
+  assert.equal(dailyEnergy('95', '2', '3'), .57);
+  assert.equal(dailyEnergy('18.5', '1', '0.5'), .00925);
+  assert.equal(dailyEnergy('', '1', '1'), null);
+  assert.equal(dailyEnergy('75', '1.5', '1'), null);
+  assert.equal(dailyEnergy('75', '0', '1'), null);
+  assert.equal(dailyEnergy('75', '1', '0'), 0);
 });

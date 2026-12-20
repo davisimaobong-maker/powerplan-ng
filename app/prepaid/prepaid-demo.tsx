@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { example, fmt } from '../../lib/plan';
+import { fromCatalogue } from '../../lib/catalogue';
+import { example, fmt, type Appliance } from '../../lib/plan';
 import { dailyEnergy, demoMeterNumber, simulatePrepaidPurchase } from '../../lib/prepaid';
 
-const sample = example();
+import { CataloguePicker } from '../planner/catalogue-picker';
 const money = (value: number) => '₦' + fmt(value, 2);
 
 export function PrepaidDemo() {
@@ -15,14 +16,25 @@ export function PrepaidDemo() {
   const [fee, setFee] = useState('0');
   const [purchase, setPurchase] = useState<ReturnType<typeof simulatePrepaidPurchase>>(null);
   const [purchaseError, setPurchaseError] = useState(false);
-  const [hours, setHours] = useState<Record<string,string>>({});
-  const [off, setOff] = useState<string[]>([]);
-  const loads = sample.map(item => ({
+  const [appliances, setAppliances] = useState(example);
+  const loads = appliances.map(item => ({
     ...item,
-    energy: off.includes(item.id) ? 0 : dailyEnergy(Number(item.watts), Number(item.units), hours[item.id] ?? item.hours),
+    energy: item.enabled ? dailyEnergy(item.watts, item.units, item.hours) : 0,
   }));
   const demand = loads.some(item => item.energy === null) ? null : loads.reduce((sum,item) => sum + (item.energy ?? 0),0);
   const duration = purchase && demand && demand > 0 ? purchase.units / demand : null;
+
+  function updateAppliance(id: string, fields: Partial<Pick<Appliance, 'enabled' | 'name' | 'watts' | 'units' | 'hours'>>) {
+    setAppliances(current => current.map(item => item.id === id ? { ...item, ...fields } : item));
+  }
+
+  function addCustomAppliance() {
+    const appliance: Appliance = {
+      id: 'custom-' + crypto.randomUUID(), name: '', watts: '', units: '1', hours: '',
+      startup: '', essential: false, enabled: true,
+    };
+    setAppliances(current => [appliance, ...current]);
+  }
 
   function changeMeter(value: string) {
     setMeter(value);
@@ -72,19 +84,39 @@ export function PrepaidDemo() {
         <p>{money(purchase.amount)} top-up · {money(purchase.fee)} deducted · {money(purchase.energyCredit)} for units at {money(purchase.rate)} per kWh.</p>
       </div>}</div>
     </section>
-    <section className="setup-card" aria-labelledby="demo-usage-title">
+    <section className="setup-card prepaid-usage" aria-labelledby="demo-usage-title">
       <h2 id="demo-usage-title">3. See how long the units might last</h2>
       <p>Choose appliances and enter the hours each actually runs in a typical day. This estimates how long the credit lasts at that usage. It does not estimate how long grid power will be available.</p>
-      <div className="setup-grid">{loads.map(item => <div className="setup-option" key={item.id}>
-        <label><input type="checkbox" checked={!off.includes(item.id)} onChange={event => setOff(current => event.target.checked ? current.filter(id => id !== item.id) : [...current,item.id])} /> {item.name}</label>
-        <p>{item.units} × {item.watts} W {item.energy !== null && '· ' + fmt(item.energy,3) + ' kWh per day'}</p>
-        <label className="setup-field">{item.name} hours per day<input type="number" inputMode="decimal" step="0.01" min="0" max="24"
-          disabled={off.includes(item.id)} aria-invalid={item.energy === null} value={hours[item.id] ?? item.hours} onChange={event => setHours({ ...hours, [item.id]: event.target.value })} /></label>
-        {item.energy === null && <small>Enter hours from 0 to 24.</small>}
-      </div>)}</div>
+      <p>Start with the Abuja examples or build your own list. The catalogue has sample wattages. Use the rating on your appliance for a better estimate.</p>
+      <CataloguePicker usage="prepaid" onAdd={key => {
+        const appliance = fromCatalogue(key, crypto.randomUUID());
+        setAppliances(current => [appliance, ...current]);
+      }} />
+      <button type="button" className="prepaid-custom" onClick={addCustomAppliance}>Add a custom appliance</button>
+      {loads.length === 0 && <p>Your list is empty. Browse the catalogue or add a custom appliance.</p>}
+      <div className="setup-grid">{loads.map(item => {
+        const name = item.name.trim() || 'Custom appliance';
+        return <div className="setup-option" key={item.id}>
+          <label><input type="checkbox" checked={item.enabled} onChange={event => updateAppliance(item.id, { enabled: event.target.checked })} /> {name}</label>
+          <p>{!item.enabled ? 'Excluded from the estimate' : item.energy === null ? 'Enter valid appliance details' : fmt(item.energy, 3) + ' kWh per day'}</p>
+          {item.id.startsWith('custom-') && <label className="setup-field">Appliance name
+            <input value={item.name} maxLength={80} onChange={event => updateAppliance(item.id, { name: event.target.value })} />
+          </label>}
+          <div className="prepaid-load-fields">
+            <label className="setup-field">Watts per unit<input type="number" inputMode="decimal" step="0.01" min="0.01" max="100000"
+              aria-label={name + ' watts per unit'} disabled={!item.enabled} value={item.watts} onChange={event => updateAppliance(item.id, { watts: event.target.value })} /></label>
+            <label className="setup-field">Quantity<input type="number" inputMode="numeric" step="1" min="1" max="999"
+              aria-label={name + ' quantity'} disabled={!item.enabled} value={item.units} onChange={event => updateAppliance(item.id, { units: event.target.value })} /></label>
+            <label className="setup-field">Hours per day<input type="number" inputMode="decimal" step="0.01" min="0" max="24"
+              aria-label={name + ' hours per day'} disabled={!item.enabled} value={item.hours} onChange={event => updateAppliance(item.id, { hours: event.target.value })} /></label>
+          </div>
+          {item.energy === null && <small>Enter 0.01–100,000 watts per unit, a whole quantity from 1 to 999, and 0–24 hours, with up to two decimal places for watts and hours.</small>}
+          <button type="button" aria-label={'Remove ' + name} onClick={() => setAppliances(current => current.filter(row => row.id !== item.id))}>Remove</button>
+        </div>;
+      })}</div>
       <div aria-live="polite">
-        <p className="setup-stat">{demand === null ? 'Check the daily hours.' : fmt(demand,3) + ' kWh per day'}</p>
-        <p>{duration !== null ? 'About ' + fmt(duration,2) + ' days of credit at this usage.' : !purchase ? 'Simulate a purchase above to see how long the units might last.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid daily hours to estimate days of credit.'}</p>
+        <p className="setup-stat">{demand === null ? 'Check the appliance details.' : fmt(demand,3) + ' kWh per day'}</p>
+        <p>{duration !== null ? 'About ' + fmt(duration,2) + ' days of credit at this usage.' : !purchase ? 'Simulate a purchase above to see how long the units might last.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid appliance details to estimate days of credit.'}</p>
       </div>
     </section>
   </>;

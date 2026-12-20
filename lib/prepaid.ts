@@ -16,7 +16,10 @@ export function simulatePrepaidPurchase(amountText: string, rateText: string, fe
   return { amount, rate, fee, energyCredit, units: energyCredit / rate };
 }
 
-export function dailyEnergy(watts: number, quantity: number, hours: string) {
+export function dailyEnergy(watts: number | string, quantity: number | string, hours: string) {
+  const power = decimal(String(watts), 0.01, 100000);
+  const count = decimal(String(quantity), 1, 999);
   const duration = decimal(hours, 0, 24);
-  return duration === null ? null : watts * quantity * duration / 1000;
+  if (power === null || count === null || !Number.isInteger(count) || duration === null) return null;
+  return power * count * duration / 1000;
 }

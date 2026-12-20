@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Breadcrumb } from '../shared';
 import { PrepaidDemo } from './prepaid-demo';
 import '../setup/setup.css';
+import './prepaid.css';
 
 export const metadata: Metadata = { title: 'Abuja prepaid demo', robots: { index: false, follow: true } };
 
