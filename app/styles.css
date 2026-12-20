@@ -93,3 +93,8 @@ footer{padding-block:25px;color:var(--muted);font-size:.9rem}
  .top-inner{flex-wrap:wrap;gap:0;padding-top:9px}
  .top-inner nav{width:100%;justify-content:space-between}
 }
+
+.analytics-settings{padding-block:12px}
+.analytics-settings section{max-width:37rem;margin-top:10px;padding:13px;border:1px solid #9db8aa;border-radius:10px;background:#f8fcfa;color:#19362c}
+.analytics-settings button{min-height:44px}
+@media print{.analytics-settings{display:none}}
