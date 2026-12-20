@@ -159,3 +159,12 @@
     100%{transform:translateX(235%);opacity:0}
   }
 }
+
+.site-menu{display:none}
+@media(max-width:700px){
+  .top .top-inner{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between}
+  .top .site-menu{display:inline-flex;align-items:center;min-height:44px;border:1px solid #668680;border-radius:10px;background:#183b41;color:#edf8f0;padding:0 13px}
+  .top #main-navigation{width:100%;display:none}
+  .top #main-navigation[data-open=true]{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;padding:4px 0}
+  .top #main-navigation a{font-size:.88rem;padding-inline:9px}
+}

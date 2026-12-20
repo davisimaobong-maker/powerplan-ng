@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { comparePowerCosts, inputNumber, monthlyUse, rechargePanels } from '../lib/household.ts';
+import { comparePowerCosts, inputNumber, monthlyUse, quoteTotals, rechargePanels } from '../lib/household.ts';
 
 test('generator, grid and solar compare the same backup energy', () => {
   const costs = comparePowerCosts({
@@ -25,4 +25,12 @@ test('monthly appliance energy and incomplete input', () => {
   assert.equal(inputNumber('25', 0, 24), null);
   assert.equal(inputNumber('Infinity', 0, 24), null);
   assert.equal(inputNumber('0', 0, 24), 0);
+});
+
+test('installation, materials and delivery count once in the budget', () => {
+  const prices = { battery: '614250', inverter: '362250', labor: '45000', extras: '10000' };
+  assert.deepEqual(quoteTotals(prices), { equipment: 976500, labor: 45000, extras: 10000, total: 1031500 });
+  assert.equal(quoteTotals({ ...prices, labor: '' }), null);
+  assert.equal(quoteTotals({ ...prices, extras: '-50' }), null);
+  assert.equal(quoteTotals({ battery: '10000', inverter: '826348', labor: '30000', extras: '0' }, true)?.total, 856348);
 });

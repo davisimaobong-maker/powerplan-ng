@@ -187,3 +187,9 @@
 .budget-overview meter{width:100%;accent-color:#def67a}
 .budget-overview meter::-webkit-meter-optimum-value{background:#def67a}
 @media(max-width:560px){.solar-scene span{width:88%;right:-23%;top:3%}.power-welcome{min-height:300px}}
+
+.budget-tool{scroll-margin-top:85px}
+.budget-preset{display:grid;gap:4px;max-width:30rem;font-weight:650}
+.budget-preset select{min-height:44px;width:100%;font:inherit;border-radius:8px;padding:6px 9px;background:#fff;color:#19362c;border:1px solid #72998b}
+.quick-power-stage .budget-preset select{background:#0d221d;color:#f6fff7;border-color:#81a995;color-scheme:dark}
+.budget-references{display:flex;flex-wrap:wrap;gap:4px 14px}

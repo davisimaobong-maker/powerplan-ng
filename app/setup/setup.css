@@ -25,3 +25,6 @@
 .setup-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .setup-photo:focus-visible{outline-offset:2px}
 .setup-solar-photo{width:min(100%,465px);margin:14px 0}
+
+.setup-quotes{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.setup-card details button{margin-top:8px}

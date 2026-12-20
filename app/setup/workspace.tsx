@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { calculate, defaultSettings, example, fmt, type Appliance } from '../../lib/plan';
-import { comparePowerCosts, inputNumber, monthlyUse, quoteExamples, rechargePanels } from '../../lib/household';
+import { comparePowerCosts, defaultQuote, examplePrices, inputNumber, installationSource, installerDirectory, monthlyUse, quoteExamples, quoteTotals, rechargePanels, type QuoteId, type QuotePrices } from '../../lib/household';
 import { usePlanSession } from '../../lib/plan-session';
 import { EquipmentPhoto } from './equipment-photo';
 import { Breadcrumb, SafetyNote, SiteLink as Link } from '../shared';
@@ -18,7 +18,7 @@ const powerTypes = [
 ] as const;
 const tariffLink = 'https://nerc.gov.ng/need-help/services/how-much-i-pay-for-electricity/';
 const storeKey = 'powerplan-ng:setup-comparisons:v1';
-const quoteDefaults = { compact: { battery: '614250', inverter: '362250' }, extended: { battery: '1037300', inverter: '362250' } };
+const quoteDefaults = Object.fromEntries(quoteExamples.map(option => [option.id, examplePrices(option)])) as Record<QuoteId, QuotePrices>;
 
 function Field({ label, value, onChange, min = 0, max }: {
   label: string; value: string; onChange: (value: string) => void; min?: number; max: number;
@@ -27,12 +27,13 @@ function Field({ label, value, onChange, min = 0, max }: {
     onChange={event => onChange(event.target.value)} aria-invalid={value.trim() !== '' && inputNumber(value, min, max) === null} /></label>;
 }
 
-type Snapshot = { id: string; title: string; equipment: number; capacity: number; runtime: number; panelCount: number | null; charge: number; loads: string[] };
+type Snapshot = { id: string; title: string; equipment: number; labor?: number; extras?: number; capacity: number; runtime: number; panelCount: number | null; charge: number; loads: string[] };
 function readSnapshots(): Snapshot[] {
   const raw: unknown = JSON.parse(localStorage.getItem(storeKey) ?? '[]');
   if (!Array.isArray(raw)) return [];
   return raw.filter(entry => entry && typeof entry.id === 'string' && typeof entry.title === 'string' &&
     [entry.equipment, entry.capacity, entry.runtime, entry.charge].every(Number.isFinite) &&
+    [entry.labor, entry.extras].every(value => value === undefined || Number.isFinite(value)) &&
     (entry.panelCount === null || Number.isFinite(entry.panelCount)) &&
     Array.isArray(entry.loads) && entry.loads.every((name: unknown) => typeof name === 'string'));
 }
@@ -41,8 +42,8 @@ const costFields = [
   ['Outage days per month', '20', 0, 31], ['Years to compare', '5', 1, 30],
   ['Fuel price (₦ per litre)', '1000', 0, 100000], ['Generator litres per hour at this load', '0.7', .01, 100],
   ['Grid charging efficiency (%)', '80', 1, 100], ['Share of solar setup charged by sunlight (%)', '80', 0, 100],
-  ['Generator purchase (₦)', '350000', 0, 100000000], ['Grid-charged inverter setup purchase (₦)', '976500', 0, 100000000],
-  ['Solar and battery setup purchase (₦)', '1800000', 0, 100000000], ['Generator upkeep per month (₦)', '5000', 0, 10000000],
+  ['Generator purchase (₦)', '350000', 0, 100000000], ['Grid-charged inverter setup upfront cost (₦)', '1021500', 0, 100000000],
+  ['Solar and battery setup upfront cost (₦)', '1800000', 0, 100000000], ['Generator upkeep per month (₦)', '5000', 0, 10000000],
   ['Inverter upkeep per month (₦)', '1000', 0, 10000000], ['Solar upkeep per month (₦)', '1500', 0, 10000000],
 ] as const;
 const solarFields = [
@@ -57,7 +58,7 @@ export function HouseholdWorkspace() {
   const [switches, setSwitches] = useState<Record<string, boolean>>({});
   const [budget, setBudget] = useState('1400000');
   const [charge, setCharge] = useState('100');
-  const [choice, setChoice] = useState<'compact' | 'extended'>('compact');
+  const [choice, setChoice] = useState<QuoteId>(defaultQuote.id);
   const [quotes, setQuotes] = useState(quoteDefaults);
   const [tariff, setTariff] = useState('200');
   const [days, setDays] = useState('30');
@@ -79,12 +80,12 @@ export function HouseholdWorkspace() {
   const budgetAmount = inputNumber(budget, 0, 100000000);
   const target = calculation.assumptions.window;
   const options = quoteExamples.map(option => {
-    const battery = inputNumber(quotes[option.id].battery, 0, 100000000);
-    const inverter = inputNumber(quotes[option.id].inverter, 0, 100000000);
-    const cost = battery === null || inverter === null ? null : battery + inverter;
+    const integrated = 'integrated' in option;
+    const totals = quoteTotals(quotes[option.id], integrated);
+    const cost = totals?.total ?? null;
     const estimate = calculate(loads, { ...settings, battery: String(option.capacity) }).results?.all;
     const powerOK = Boolean(estimate && Math.max(estimate.continuousW, estimate.peakW) <= option.watts);
-    return { ...option, cost, powerOK, fullRuntime: powerOK ? estimate?.runtime ?? null : null };
+    return { ...option, cost, totals, integrated, powerOK, fullRuntime: powerOK ? estimate?.runtime ?? null : null };
   });
   const selected = options.find(option => option.id === choice)!;
   const runtime = selected.fullRuntime === null || chargePercent === null ? null : selected.fullRuntime * chargePercent / 100;
@@ -124,6 +125,10 @@ export function HouseholdWorkspace() {
     comparePowerCosts({ demandKWh: load.wh / 1000 * events, hours: target * events, years, tariff: gridRate, fuelPrice, litresPerHour,
       chargingEfficiency: efficiency/100, solarShare: solarShare/100, upfront:[generator,inverter,pv], monthlyUpkeep:[generatorUpkeep,inverterUpkeep,pvUpkeep] });
 
+  function updateQuote(id: QuoteId, field: keyof QuotePrices, value: string) {
+    setQuotes(current => ({ ...current, [id]: { ...current[id], [field]: value } }));
+  }
+
   function writeSnapshots(next: Snapshot[], message: string) {
     try {
       localStorage.setItem(storeKey, JSON.stringify(next));
@@ -133,8 +138,8 @@ export function HouseholdWorkspace() {
   }
 
   function save() {
-    if (runtime === null || selected.cost === null || chargePercent === null || saved.length >= 6) return;
-    const next = { id: crypto.randomUUID(), title: selected.name, equipment: selected.cost, runtime, capacity: selected.capacity,
+    if (runtime === null || selected.totals === null || chargePercent === null || saved.length >= 6) return;
+    const next = { id: crypto.randomUUID(), title: selected.name, equipment: selected.totals.equipment, labor: selected.totals.labor, extras: selected.totals.extras, runtime, capacity: selected.capacity,
       panelCount: sun?.count ?? null, charge: chargePercent, loads: active.map(item => item.name) };
     writeSnapshots([...saved,next], 'Setup saved on this browser.');
   }
@@ -143,7 +148,7 @@ export function HouseholdWorkspace() {
     <Breadcrumb current="Household setup" />
     <h1>Plan your household power setup</h1>
     <p className="lead">Decide what stays on, compare what it costs, and take a shortlist to an installer.</p>
-    <nav className="setup-jump" aria-label="Household setup tools"><a href="#simulator">Simulate a power cut</a><a href="#equipment">Find a setup</a><a href="#running-cost">Compare running costs</a><a href="#bill">Estimate your bill</a><a href="#solar">Size solar panels</a><a href="#saved">Saved setups</a></nav>
+    <nav className="setup-jump" aria-label="Household setup tools"><a href="#simulator">Simulate a power cut</a><a href="#equipment">Budget and installation</a><a href="#running-cost">Compare running costs</a><a href="#bill">Estimate your bill</a><a href="#solar">Size solar panels</a><a href="#saved">Saved setups</a></nav>
     <section id="simulator" className="setup-card">
       <h2>What stays on during a power cut?</h2>
       <p>{!ready ? 'Loading your appliances.' : plan ? 'Using appliances from your saved Planner.' : 'Using the fictional Abuja example.'} These switches only affect this workspace. <Link href="/planner/">Edit appliance ratings and outage hours in the Planner</Link> or <Link href="/homes/">choose an energy profile</Link>.</p>
@@ -163,34 +168,43 @@ export function HouseholdWorkspace() {
     </section>
     <section id="equipment" className="setup-card">
       <h2>Compare equipment within your budget</h2>
-      <p>Two example equipment sizes, both with a 3,000 W inverter. Edit the battery and inverter prices to try your quotes. Installation, delivery and accessories are separate.</p>
-      <Field label="Equipment budget (₦)" value={budget} onChange={setBudget} max={100000000} />
+      <p>Compare four examples. Prices are editable, and budget fit includes equipment, installation labour, and any materials or delivery costs you enter.</p>
+      <Field label="Total budget (₦)" value={budget} onChange={setBudget} max={100000000} />
       <p aria-live="polite">{budgetAmount === null ? 'Enter a valid equipment budget.' : !load?.wh ? 'Select appliances with valid power and running hours.' : recommended ?
-        recommended.name + (recommended.fullRuntime! >= (target ?? Infinity) ? ' is the lowest-priced example that covers your planned outage.' : ' gives the longest estimated runtime within your budget. The planned outage is longer.') :
-        'Neither example fits both your budget and the selected load. Try turning off an appliance or updating your quotes.'}</p>
-      <div className="setup-grid">{options.map(option => <article className="setup-option" key={option.id}>
-        <h3>{option.name}</h3><p>{fmt(option.capacity)} kWh battery · 3,000 W inverter</p>
+        recommended.name + (recommended.fullRuntime! >= (target ?? Infinity) ? ' is the lowest-cost example with enough estimated runtime. Confirm battery and inverter suitability with an installer.' : ' gives the longest estimated runtime within your budget. The planned outage is longer.') :
+        'No example fits both your budget and the selected load. Try turning off an appliance or updating your quotes.'}</p>
+      <div className="setup-grid setup-quotes">{options.map(option => <article className="setup-option" key={option.id}>
+        <h3>{option.name}</h3><p>{fmt(option.capacity)} kWh battery · {fmt(option.watts,0)} W inverter · {option.voltage}</p>
         <div className="setup-grid">
-          <Field label={option.name + ' battery price (₦)'} value={quotes[option.id].battery} max={100000000}
-            onChange={battery => setQuotes({ ...quotes, [option.id]: { ...quotes[option.id], battery } })} />
-          <Field label={option.name + ' inverter price (₦)'} value={quotes[option.id].inverter} max={100000000}
-            onChange={inverter => setQuotes({ ...quotes, [option.id]: { ...quotes[option.id], inverter } })} />
+          {!option.integrated && <Field label={option.name + ' battery price (₦)'} value={quotes[option.id].battery} max={100000000}
+            onChange={value => updateQuote(option.id, 'battery', value)} />}
+          <Field label={option.name + (option.integrated ? ' equipment price (₦)' : ' inverter price (₦)')} value={quotes[option.id].inverter} max={100000000}
+            onChange={value => updateQuote(option.id, 'inverter', value)} />
+          <Field label={option.name + ' installation labour (₦)'} value={quotes[option.id].labor} max={100000000}
+            onChange={value => updateQuote(option.id, 'labor', value)} />
+          <Field label={option.name + ' materials and delivery (₦)'} value={quotes[option.id].extras} max={100000000}
+            onChange={value => updateQuote(option.id, 'extras', value)} />
         </div>
-        <p><strong>{option.cost === null ? 'Enter both equipment prices' : naira(option.cost)}</strong>
+        <p><strong>{option.cost === null ? 'Complete the cost fields' : naira(option.cost) + ' estimated total'}</strong>
           {option.cost !== null && budgetAmount !== null && (option.cost > budgetAmount ? ' · Over budget by ' + naira(option.cost-budgetAmount) : ' · Within budget')}</p>
-        <p>{option.fullRuntime !== null ? 'About ' + fmt(option.fullRuntime,1) + ' hours from a full battery' : load?.wh && !option.powerOK ? 'Selected appliances exceed the inverter power screen' : 'Runtime unavailable'}</p>
+        {option.totals && <p>{naira(option.totals.equipment)} equipment · {naira(option.totals.labor)} labour · {naira(option.totals.extras)} materials and delivery</p>}
+        <p className="budget-references">{option.sources.map(([label,url]) => <a key={url} href={url}>{label}</a>)}</p>
+        <p>{option.fullRuntime !== null ? 'About ' + fmt(option.fullRuntime,1) + ' hours from a full battery' : load?.wh && !option.powerOK ? 'Selected appliances exceed the conservative inverter power check' : 'Runtime unavailable'}</p>
         <button type="button" aria-pressed={choice === option.id} onClick={() => setChoice(option.id)}>{choice === option.id ? 'Selected for simulation' : 'Simulate ' + option.name.toLowerCase()}</button>
       </article>)}</div>
       <div className="setup-grid">
         <article className="setup-option"><EquipmentPhoto type="battery" /><h3>Lithium batteries</h3><p><a href={quoteLink}>Compact battery price reference</a> · <a href={batteryQuoteLink}>Larger battery price reference</a></p></article>
         <article className="setup-option"><EquipmentPhoto type="inverter" /><h3>Inverter</h3><p><a href={quoteLink}>3 kW inverter price reference</a></p></article>
       </div>
-      <p>Equipment images are illustrative. Check the linked listings for the actual models and prices. Have an installer confirm compatibility and starting power.</p>
+      <p>Equipment images are illustrative. Check the linked listings for the actual models and prices. Installation labour figures are editable allowances. Add any cables, changeover, protection, commissioning or delivery charges your quote lists separately. <a href={installationSource}>Installation benchmark</a></p>
+      <aside className="setup-alert"><strong>Before buying</strong><p>Ask a <a href={installerDirectory}>NEMSA-certified installer</a> to review the exact models, battery discharge limits, inverter running watts and starting surge. Have them confirm the backed-up circuits and provide an itemised site quote. The shortlist checks estimated load and cost. It does not verify equipment pairing or the site installation.</p></aside>
     </section>
     <section id="running-cost" className="setup-card">
       <h2>Generator, inverter or solar?</h2>
       <p>Compare the same planned backup use. The generator runs for the full outage. The grid-charged inverter uses grid power to recharge. The solar setup uses grid power for any share you don’t expect sunlight to cover.</p>
-      <details open><summary>Edit cost assumptions</summary><div className="setup-grid">
+      <details open><summary>Edit cost assumptions</summary>
+        <button type="button" disabled={selected.cost === null} onClick={() => setCosts(current => current.map((value,index) => index === 7 ? String(selected.cost) : value))}>Use selected setup total for grid-charged inverter</button>
+        <div className="setup-grid">
         <Field label="Electricity tariff (₦ per kWh)" value={tariff} onChange={setTariff} max={100000} />
         {costFields.map(([label,,min,max], i) => <Field key={label} label={label} value={costs[i]} min={min} max={max}
           onChange={value => setCosts(costs.map((old,index) => i === index ? value : old))} />)}
@@ -234,12 +248,13 @@ export function HouseholdWorkspace() {
     </section>
     <section id="saved" className="setup-card">
       <h2>Save and compare setups</h2>
-      <p>Save up to six snapshots to compare equipment price, backup time, and solar needs on this browser.</p>
+      <p>Save up to six snapshots to compare quoted cost, backup time, and solar needs on this browser.</p>
       <button type="button" disabled={!ready || runtime === null || selected.cost === null || saved.length >= 6} onClick={save}>Save current setup</button>
       <p role="status">{notice}</p>
       {!saved.length && <p>No saved setups yet.</p>}
       <div className="setup-grid">{saved.map((entry,index) => <article className="setup-option" key={entry.id}>
-        <h3>{index+1}. {entry.title}</h3><p>{naira(entry.equipment)} equipment · {fmt(entry.capacity)} kWh battery</p>
+        <h3>{index+1}. {entry.title}</h3><p>{entry.labor === undefined ? naira(entry.equipment) + ' equipment (labour not recorded)' : naira(entry.equipment + entry.labor + (entry.extras ?? 0)) + ' estimated total'} · {fmt(entry.capacity)} kWh battery</p>
+        {entry.labor !== undefined && <p>{naira(entry.equipment)} equipment · {naira(entry.labor)} labour · {naira(entry.extras ?? 0)} materials and delivery</p>}
         <p>{fmt(entry.runtime,1)} hours at {entry.charge}% usable charge · {entry.panelCount ?? 'Unknown'} recharge panels</p>
         <p>{entry.loads.join(', ')}</p><button type="button" onClick={() => writeSnapshots(saved.filter(item => item.id !== entry.id), 'Setup removed.')}>Remove setup {index+1}</button>
       </article>)}</div>
