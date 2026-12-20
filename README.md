@@ -15,7 +15,7 @@ npm run typecheck
 npm run preview
 ```
 
-Development opens at http://localhost:3000/website-practices/. Production preview opens at http://127.0.0.1:4173/website-practices/. The landing and example pages use original Blender concept stills of fictional Abuja-inspired settings. The repository contains optimized web images only. The images do not depict actual properties or installations. The landing uses a native-scroll sequence with original Blender plates and cutaway frames. The Scroll motion control switches to a static layout and remembers the setting in the browser. Reduced-motion preferences use the static layout by default.
+Development opens at http://localhost:3000/powerplan-ng/. Production preview opens at http://127.0.0.1:4173/powerplan-ng/. The landing and example pages use original Blender concept stills of fictional Abuja-inspired settings. The repository contains optimized web images only. The images do not depict actual properties or installations. The landing uses a native-scroll sequence with original Blender plates and cutaway frames. The Scroll motion control switches to a static layout and remembers the setting in the browser. Reduced-motion preferences use the static layout by default.
 
 ## Reference calculation
 
@@ -27,8 +27,8 @@ Validate actual appliance ratings, surges and final equipment choice with a qual
 
 ## Release
 
-`npm run build` exports `out/` with paths rooted at `/website-practices/`. Run the production preview and check the planner, image, toggles and report before release. The Pages workflow builds, tests, and verifies the static export before uploading the contents of `out/` as a Pages artifact. Changes to `main` trigger deployment, and the workflow also supports manual runs from `main`. Verify the published HTTPS route and its assets before linking from the portfolio. Rebuild and redeploy the previous verified commit to roll back, if necessary. No backend, database, Python runtime, C++ build, or Blender viewer is required by the site.
+`npm run build` exports `out/` with paths rooted at `/powerplan-ng/`. Run the production preview and check the planner, image, toggles and report before release. The Pages workflow builds, tests, and verifies the static export before uploading the contents of `out/` as a Pages artifact. Changes to `main` trigger deployment, and the workflow also supports manual runs from `main`. Verify the published HTTPS route and its assets before linking from the portfolio. Rebuild and redeploy the previous verified commit to roll back, if necessary. No backend, database, Python runtime, C++ build, or Blender viewer is required by the site.
 
 ## Site routes
 
-The cover is at `/website-practices/`. Open the calculator at `/website-practices/planner/`, the case study at `/website-practices/examples/abuja/`, the report at `/website-practices/report/`, and the methodology at `/website-practices/method/`. The case-study action replaces this browser’s saved plan with the sample.
+The cover is at `/powerplan-ng/`. Open the calculator at `/powerplan-ng/planner/`, the case study at `/powerplan-ng/examples/abuja/`, the report at `/powerplan-ng/report/`, and the methodology at `/powerplan-ng/method/`. The case-study action replaces this browser’s saved plan with the sample.

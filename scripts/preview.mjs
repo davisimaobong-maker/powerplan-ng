@@ -3,7 +3,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('out');
-const prefix = '/website-practices';
+const prefix = '/powerplan-ng';
 const port = Number(process.env.POWERPLAN_PORT || 4173);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 

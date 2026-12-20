@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 
-const prefix = '/website-practices/';
+const prefix = '/powerplan-ng/';
 const root = resolve('out');
 const routes = new Map([
   ['', 'PowerPlan'],
@@ -56,7 +56,7 @@ for (const scene of ['shop', 'studio']) {
     if (!file.isFile() || file.size > 110_000) throw new Error('Invalid cutaway frame: ' + name);
   }
 }
-for (const name of ['architecture.jpg', 'battery.png']) {
+for (const name of ['architecture.jpg', 'battery.webp']) {
   const file = await stat(resolve(root, 'walkthrough', name));
   if (!file.isFile() || file.size > 450_000) throw new Error('Invalid walkthrough artwork: ' + name);
 }

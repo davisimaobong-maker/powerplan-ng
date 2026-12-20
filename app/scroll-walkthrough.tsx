@@ -202,7 +202,7 @@ export function ScrollWalkthrough() {
           <h1 id="walk-title">PowerPlan <em>NG</em></h1>
           <div className="walk-opening-copy"><p>Estimate backup power for the loads that matter.</p><Link className="button walk-primary" href="/planner/">Go to planner</Link></div>
         </div>
-        <img className="walk-battery" src={path('battery.png')} width={640} height={480} alt="" />
+        <img className="walk-battery" src={path('battery.webp')} width={640} height={480} alt="" />
         <section className="walk-technical" data-walk-layer="technical">
           <div><p>Fictional Abuja household · 8-hour outage</p><h2>Energy overview</h2></div>
           <Snapshot />
@@ -236,7 +236,7 @@ export function ScrollWalkthrough() {
         </section>
         <section className="walk-shot walk-finish" data-walk-layer="finish">
           <div><h2>Plan your<br/>backup.</h2><Link className="button walk-primary" href="/planner/">Open Planner</Link></div>
-          <img src={path('battery.png')} alt="" />
+          <img src={path('battery.webp')} alt="" />
         </section>
       </div>
     </section>}
