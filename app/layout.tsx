@@ -11,7 +11,6 @@ import './walkthrough.css';
 import './planning-expansion.css';
 import './planning-motion.css';
 import { PlanningMotion } from './planning-motion';
-import { VisitAnalytics } from './visit-analytics';
 
 export const metadata: Metadata = {
   title: { default: 'PowerPlan NG | Nigerian outage planner', template: '%s | PowerPlan NG' },
@@ -28,5 +27,5 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-NG"><body><PlanningMotion /><a className="skip" href="#content">Skip to content</a><SiteNav />{children}<Footer /><VisitAnalytics /></body></html>;
+  return <html lang="en-NG"><body><PlanningMotion /><a className="skip" href="#content">Skip to content</a><SiteNav />{children}<Footer /></body></html>;
 }
