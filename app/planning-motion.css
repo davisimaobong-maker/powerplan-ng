@@ -91,52 +91,15 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-planning-motion] :is(h1,h2,h3,h4,h5,h6,.breadcrumbs,.starter-context)[data-planning-entered] {
+  [data-planning-motion] :is(h1,h2,h3,h4,h5,h6,.starter-context)[data-planning-entered] {
     animation: planning-reveal 420ms ease-out both;
   }
 
-  [data-planning-motion] :is(h1,h2,h3,h4,h5,h6,.breadcrumbs)[data-planning-entered]::after {
+  [data-planning-motion] :is(h1,h2,h3,h4,h5,h6)[data-planning-entered]::after {
     inset: auto 0 -2px;
     width: min(8rem, 45%);
     height: 2px;
     background: linear-gradient(90deg, transparent, #e79452, transparent);
     animation-iteration-count: 1;
   }
-}
-
-:is(.setup-page,.planner-studio) .breadcrumbs {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  padding-bottom: 5px;
-}
-:is(.setup-page,.planner-studio) .breadcrumbs::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg,#5e9580,#b3c8a3 65%,transparent);
-  pointer-events: none;
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  [data-planning-motion] :is(.setup-page,.planner-studio) .breadcrumbs[data-planning-entered]::after {
-    inset: auto auto 0 0;
-    width: 38%;
-    height: 2px;
-    background: linear-gradient(90deg,transparent,#d47a35 50%,transparent);
-    animation: breadcrumb-current 1.2s ease-in-out 2 both;
-  }
-  [data-planning-motion] :is(.setup-page,.planner-studio) .breadcrumbs[data-planning-entered]:is(:hover,:focus-within)::after {
-    animation: breadcrumb-current-interaction 780ms ease-out both;
-  }
-}
-@keyframes breadcrumb-current {
-  0% { transform: translateX(0); opacity: 0; }
-  18%,72% { opacity: 1; }
-  100% { transform: translateX(160%); opacity: 0; }
-}
-@keyframes breadcrumb-current-interaction {
-  from { transform: translateX(0); opacity: .9; }
-  to { transform: translateX(160%); opacity: 0; }
 }

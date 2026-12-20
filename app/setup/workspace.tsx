@@ -4,11 +4,18 @@ import { useEffect, useState } from 'react';
 import { calculate, defaultSettings, example, fmt, type Appliance } from '../../lib/plan';
 import { comparePowerCosts, inputNumber, monthlyUse, quoteExamples, rechargePanels } from '../../lib/household';
 import { usePlanSession } from '../../lib/plan-session';
-import { SafetyNote, SiteLink as Link } from '../shared';
+import { EquipmentPhoto } from './equipment-photo';
+import { Breadcrumb, SafetyNote, SiteLink as Link } from '../shared';
 
 const sample = example();
 const naira = (n: number) => '₦' + fmt(n, 0);
 const quoteLink = 'https://tabal.ng/product-category/solar-energy/';
+const batteryQuoteLink = 'https://ogabassey.com/lithium-batteries/itel-ipl-25200x-24v-5kwh-lithium-battery';
+const powerTypes = [
+  { name: 'Generator', image: 'generator', url: 'https://electromart.com.ng/product/firman-generator-eco-3990es-2-5kva-max/', source: 'Generator listing' },
+  { name: 'Grid-charged inverter', image: 'inverter', url: quoteLink, source: 'Inverter price reference' },
+  { name: 'Solar and battery', image: 'solar', url: 'https://mercurydirect.com.ng/product/450-watts-solar-panel-mono/', source: 'Solar panel price reference' },
+] as const;
 const tariffLink = 'https://nerc.gov.ng/need-help/services/how-much-i-pay-for-electricity/';
 const storeKey = 'powerplan-ng:setup-comparisons:v1';
 const quoteDefaults = { compact: { battery: '614250', inverter: '362250' }, extended: { battery: '1037300', inverter: '362250' } };
@@ -133,7 +140,7 @@ export function HouseholdWorkspace() {
   }
 
   return <main id="content" className="shell inner-page setup-page">
-    <p className="breadcrumbs"><Link href="/">Home</Link> / Household setup</p>
+    <Breadcrumb current="Household setup" />
     <h1>Plan your household power setup</h1>
     <p className="lead">Decide what stays on, compare what it costs, and take a shortlist to an installer.</p>
     <nav className="setup-jump" aria-label="Household setup tools"><a href="#simulator">Simulate a power cut</a><a href="#equipment">Find a setup</a><a href="#running-cost">Compare running costs</a><a href="#bill">Estimate your bill</a><a href="#solar">Size solar panels</a><a href="#saved">Saved setups</a></nav>
@@ -174,7 +181,11 @@ export function HouseholdWorkspace() {
         <p>{option.fullRuntime !== null ? 'About ' + fmt(option.fullRuntime,1) + ' hours from a full battery' : load?.wh && !option.powerOK ? 'Selected appliances exceed the inverter power screen' : 'Runtime unavailable'}</p>
         <button type="button" aria-pressed={choice === option.id} onClick={() => setChoice(option.id)}>{choice === option.id ? 'Selected for simulation' : 'Simulate ' + option.name.toLowerCase()}</button>
       </article>)}</div>
-      <p>Examples use public equipment price benchmarks. Have an installer verify the battery and inverter work together and can handle starting power. <a href={quoteLink}>Compact battery and inverter pricing</a> · <a href="https://ogabassey.com/lithium-batteries/itel-ipl-25200x-24v-5kwh-lithium-battery">Longer backup battery pricing</a></p>
+      <div className="setup-grid">
+        <article className="setup-option"><EquipmentPhoto type="battery" /><h3>Lithium batteries</h3><p><a href={quoteLink}>Compact battery price reference</a> · <a href={batteryQuoteLink}>Larger battery price reference</a></p></article>
+        <article className="setup-option"><EquipmentPhoto type="inverter" /><h3>Inverter</h3><p><a href={quoteLink}>3 kW inverter price reference</a></p></article>
+      </div>
+      <p>Equipment images are illustrative. Check the linked listings for the actual models and prices. Have an installer confirm compatibility and starting power.</p>
     </section>
     <section id="running-cost" className="setup-card">
       <h2>Generator, inverter or solar?</h2>
@@ -184,10 +195,15 @@ export function HouseholdWorkspace() {
         {costFields.map(([label,,min,max], i) => <Field key={label} label={label} value={costs[i]} min={min} max={max}
           onChange={value => setCosts(costs.map((old,index) => i === index ? value : old))} />)}
       </div></details>
-      {costResult ? <div className="setup-grid" aria-live="polite">{['Generator','Grid-charged inverter','Solar and battery'].map((name,i) => <article key={name} className="setup-option">
-        <h3>{name}</h3><p><strong>{naira(costResult[i].monthly)} per month</strong></p><p>{naira(costResult[i].total)} total over {years} years</p>
-        {i !== 0 && <p>{naira(Math.abs(costResult[0].total - costResult[i].total))} {costResult[i].total <= costResult[0].total ? 'less' : 'more'} than the generator over {years} years</p>}
-      </article>)}</div> : <p>Enter valid costs and select appliances to compare.</p>}
+      <div className="setup-grid">{powerTypes.map(({name,image,url,source},i) => <article key={name} className="setup-option">
+        <EquipmentPhoto type={image} compact />
+        <h3>{name}</h3>
+        <div aria-live="polite">{costResult ? <>
+          <p><strong>{naira(costResult[i].monthly)} per month</strong></p><p>{naira(costResult[i].total)} total over {years} years</p>
+          {i !== 0 && <p>{naira(Math.abs(costResult[0].total - costResult[i].total))} {costResult[i].total <= costResult[0].total ? 'less' : 'more'} than the generator over {years} years</p>}
+        </> : <p>Enter valid costs and select appliances to compare.</p>}</div>
+        <a href={url}>{source}</a>
+      </article>)}</div>
       <p>Inputs start with illustrative figures. Use your own quotes, fuel use and electricity rate. Totals include the upkeep you enter and use constant prices. Add an upkeep allowance for replacements if relevant. Cost comparison does not check whether each system can meet the load. <a href={tariffLink}>How NERC explains electricity tariffs</a></p>
     </section>
     <section id="bill" className="setup-card">
@@ -213,6 +229,7 @@ export function HouseholdWorkspace() {
       <div className="setup-grid">{solarFields.map(([label,,min,max],i) => <Field key={label} label={label} value={solar[i]} min={min} max={max}
         onChange={value => setSolar(solar.map((old,index) => i === index ? value : old))} />)}</div>
       <p className="setup-stat" aria-live="polite">{sun ? sun.count + (sun.count === 1 ? ' panel' : ' panels') + ' · ' + fmt(sun.recharge,2) + ' kWh to refill' : 'Check the solar inputs. The target charge must be at least the starting charge.'}</p>
+      <div className="setup-solar-photo"><EquipmentPhoto type="solar" /><a href={powerTypes[2].url}>{powerTypes[2].source}</a></div>
       <p>Recharge only. It does not include appliances running while the panels charge or check roof and equipment limits. <a href="https://globalsolaratlas.info/map?c=8.363693%2C11.25%2C4&r=NGA">Look up solar resource in Nigeria</a></p>
     </section>
     <section id="saved" className="setup-card">

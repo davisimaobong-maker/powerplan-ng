@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SiteLink as Link } from '../shared';
+import { Breadcrumb, SiteLink as Link } from '../shared';
 import { SafetyNote } from '../shared';
 import { RouteHero } from '../route-hero';
 import { MotionSurface } from '../motion-surface';
@@ -7,7 +7,7 @@ import { MotionSurface } from '../motion-surface';
 export const metadata: Metadata = { title: 'Calculation method' };
 export default function Method() {
   return <main id="content" className="shell inner-page method-page workflow-page">
-    <MotionSurface className="method-breadcrumb"><nav aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Method</span></nav></MotionSurface>
+    <Breadcrumb current="Method" />
     <RouteHero title="How the estimates work" description="Use your appliance labels and equipment data where possible. The calculator uses the same battery and outage window for both comparisons." scene="equipment" />
     <div className="method-grid"><article><h2>Energy &amp; capacity</h2><p>AC Wh is the sum of watts × equivalent running hours × quantity. Divide AC energy by inverter efficiency to get usable battery energy, then divide by the usable battery fraction to get nominal capacity. A fridge can be plugged in for eight hours while its compressor runs for only part of that time.</p></article>
     <article><h2>Running &amp; startup watts</h2><p>Every included positive-hours load is assumed to overlap. Continuous power includes your chosen headroom. The peak adds the largest single-unit startup increase. Unknown surge or concurrent starts can raise the actual peak. A VA comparison requires power factor.</p></article>

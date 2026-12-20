@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { catalogue, profiles, legacyProfiles, resolveProfile } from '../../../lib/catalogue';
-import { SafetyNote, SiteLink as Link } from '../../shared';
+import { Breadcrumb, SafetyNote, SiteLink as Link } from '../../shared';
 
 export const dynamicParams = false;
 export function generateStaticParams(){ return [...Object.keys(profiles), ...Object.keys(legacyProfiles)].map(profile => ({ profile })); }
@@ -11,7 +11,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ profil
   if (!Object.hasOwn(profiles, selected)) notFound();
   const data = profiles[selected as keyof typeof profiles];
   return <main id="content" className="shell inner-page scenario-page">
-    <p className="breadcrumbs"><Link href="/homes/">Household plans</Link> / {data.title}</p>
+    <Breadcrumb href="/homes/" label="Household plans" current={data.title} />
     <section className="scenario-hero"><h1>{data.title}</h1><p>{data.copy}</p>
       <Link className="button solid" href={'/planner/?preset=' + selected}>Use this starter plan</Link>
       <p className="scenario-note">Loading this sample replaces the plan saved in this browser. All loads and priorities are editable.</p>

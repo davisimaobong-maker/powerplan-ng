@@ -128,7 +128,7 @@
 .motion-surface a:hover{background:#243f47;color:#e7ffc7}
 .motion-surface a:focus-visible{outline-color:#c7f48a;outline-offset:-3px}
 .method-breadcrumb{margin-bottom:12px}
-.method-breadcrumb nav{gap:0;font-size:.84rem}
+.method-breadcrumb nav{display:flex;align-items:center;flex-wrap:wrap;gap:0;font-size:.84rem}
 .method-breadcrumb nav>span[aria-current]{padding-inline:10px;color:#c7f48a}
 .method-breadcrumb nav>span[aria-hidden]{color:#a7bcb9}
 .method-planner-cta a{padding-inline:16px;color:#e7ffc7}

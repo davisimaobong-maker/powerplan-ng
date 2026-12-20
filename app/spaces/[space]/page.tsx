@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { base } from '../../../lib/content';
 import { catalogue, spaces } from '../../../lib/catalogue';
 import { SpaceMedia } from './space-media';
-import { SafetyNote, SiteLink as Link } from '../../shared';
+import { Breadcrumb, SafetyNote, SiteLink as Link } from '../../shared';
 
 export const dynamicParams = false;
 export function generateStaticParams(){ return Object.keys(spaces).map(space => ({ space })); }
@@ -12,7 +12,7 @@ export default async function SpacePage({ params }: { params: Promise<{ space: s
   if (!Object.hasOwn(spaces, space)) notFound();
   const data = spaces[space as keyof typeof spaces];
   return <main id="content" className="shell inner-page scenario-page space-page">
-    <p className="breadcrumbs"><Link href="/">Home</Link> / {data.title}</p>
+    <Breadcrumb current={data.title} />
     <Link className="button motion-action space-return" href="/#explore-spaces">Return to walkthrough</Link>
     <section className="space-hero"><div><h1>{data.title}</h1><p>{data.copy}</p>
       <Link className="button solid" href={'/planner/?preset=' + space}>Plan for this space</Link>

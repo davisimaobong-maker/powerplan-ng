@@ -21,3 +21,7 @@
 .setup-stat{margin-block:12px;font-size:clamp(1.2rem,3vw,1.75rem);font-weight:760}
 .setup-alert{border-inline-start:3px solid #ad731b;padding:8px 10px;background:#fff0d1;color:#573a16}
 .setup-card :focus-visible,.setup-jump :focus-visible{outline:3px solid #21684b;outline-offset:3px}
+.setup-photo{display:block;overflow:hidden;border:1px solid #8ba997;border-radius:10px;margin-bottom:10px;background:#dfeae1}
+.setup-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.setup-photo:focus-visible{outline-offset:2px}
+.setup-solar-photo{width:min(100%,465px);margin:14px 0}

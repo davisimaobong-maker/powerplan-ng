@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SiteLink as Link } from '../../shared';
+import { Breadcrumb, SiteLink as Link } from '../../shared';
 import { PlanCard, SafetyNote } from '../../shared';
 import { calculate, defaultSettings, example, fmt } from '../../../lib/plan';
 import { base } from '../../../lib/content';
@@ -9,7 +9,7 @@ const { rows, results } = calculate(example(), defaultSettings);
 
 export default function AbujaExample() {
   return <main id="content" className="shell inner-page case-studio">
-    <p className="breadcrumbs"><Link href="/">Home</Link> / Abuja example</p>
+    <Breadcrumb current="Abuja example" />
     <section className="case-hero">
       <div><p className="kicker">Fictional household · Abuja</p><h1>Eight hours, five everyday loads.</h1>
         <p>In this fictional Abuja household, an eight-hour outage carries into the evening. The fridge, fan, lights and router stay in the essential plan. The family can defer laptop use, so it belongs in the comparison plan.</p>

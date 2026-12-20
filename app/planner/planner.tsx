@@ -1,6 +1,6 @@
 'use client';
 
-import { SiteLink as Link } from '../shared';
+import { Breadcrumb, SiteLink as Link } from '../shared';
 import { useId } from 'react';
 import { calculate, fmt, type Appliance, type Settings } from '../../lib/plan';
 import { usePlanSession } from '../../lib/plan-session';
@@ -50,7 +50,7 @@ export function Planner() {
   }
 
   return <main id="content" className="shell inner-page workflow-page planner-studio">
-    <p className="breadcrumbs"><Link href="/">Home</Link> / Planner</p>
+    <Breadcrumb current="Planner" />
     <RouteHero title="Outage planner" description="Compare the loads you need with everything you choose to run." scene="courtyard">
       <div className="actions"><Link className="button" href="/examples/abuja/">Load Abuja example</Link><Link className="button" href="/homes/">Household plans</Link><Link className="button solid" href="/report/">Open installer report</Link></div>
     </RouteHero>

@@ -34,6 +34,15 @@ export function SiteLink({ href, ...props }: Omit<ComponentProps<'a'>, 'href'> &
   return <a href={base + href} {...props} />;
 }
 
+export function Breadcrumb({ current, href = '/', label = 'Home', ariaLabel = 'Breadcrumb' }: {
+  current?: string; href?: string; label?: string; ariaLabel?: string;
+}) {
+  return <MotionSurface className="method-breadcrumb"><nav aria-label={ariaLabel}>
+    <SiteLink href={href}>{label}</SiteLink>
+    {current && <><span aria-hidden="true">/</span><span aria-current="page">{current}</span></>}
+  </nav></MotionSurface>;
+}
+
 export function Footer() {
   return <footer className="site-footer"><div className="shell footer-inner"><p><strong>PowerPlan NG</strong><br/>Outage planning for Nigerian homes and small shops.</p><MotionSurface className="footer-motion"><nav aria-label="Footer"><SiteLink href="/planner/">Planner</SiteLink><SiteLink href="/examples/abuja/">Abuja example</SiteLink><SiteLink href="/method/">Methodology</SiteLink></nav></MotionSurface></div></footer>;
 }
