@@ -6,9 +6,11 @@ import { example, fmt, type Appliance } from '../../lib/plan';
 import { dailyEnergy, demoMeterNumber, simulatePrepaidPurchase } from '../../lib/prepaid';
 
 import { CataloguePicker } from '../planner/catalogue-picker';
+import { VtpassDemo } from './vtpass-demo';
 const money = (value: number) => '₦' + fmt(value, 2);
 
-export function PrepaidDemo() {
+export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
+  const [sandboxUnits, setSandboxUnits] = useState<number | null>(null);
   const [meter, setMeter] = useState('');
   const [meterState, setMeterState] = useState<'idle' | 'verified' | 'invalid'>('idle');
   const [amount, setAmount] = useState('5000');
@@ -22,7 +24,8 @@ export function PrepaidDemo() {
     energy: item.enabled ? dailyEnergy(item.watts, item.units, item.hours) : 0,
   }));
   const demand = loads.some(item => item.energy === null) ? null : loads.reduce((sum,item) => sum + (item.energy ?? 0),0);
-  const duration = purchase && demand && demand > 0 ? purchase.units / demand : null;
+  const units = sandboxEndpoint ? sandboxUnits : purchase?.units;
+  const duration = units && demand && demand > 0 ? units / demand : null;
 
   function updateAppliance(id: string, fields: Partial<Pick<Appliance, 'enabled' | 'name' | 'watts' | 'units' | 'hours'>>) {
     setAppliances(current => current.map(item => item.id === id ? { ...item, ...fields } : item));
@@ -44,6 +47,7 @@ export function PrepaidDemo() {
   }
 
   return <>
+    {sandboxEndpoint ? <VtpassDemo endpoint={sandboxEndpoint} onUnits={setSandboxUnits} /> : <>
     <section className="setup-card" aria-labelledby="demo-meter-title">
       <h2 id="demo-meter-title">1. Verify a demo meter</h2>
       <p>Fictional Abuja prepaid meter: <strong>{demoMeterNumber}</strong>. Please leave real meter details out of the demo.</p>
@@ -84,6 +88,7 @@ export function PrepaidDemo() {
         <p>{money(purchase.amount)} top-up · {money(purchase.fee)} deducted · {money(purchase.energyCredit)} for units at {money(purchase.rate)} per kWh.</p>
       </div>}</div>
     </section>
+    </>}
     <section className="setup-card prepaid-usage" aria-labelledby="demo-usage-title">
       <h2 id="demo-usage-title">3. See how long the units might last</h2>
       <p>Choose appliances and enter the hours each actually runs in a typical day. This estimates how long the credit lasts at that usage. It does not estimate how long grid power will be available.</p>
@@ -116,7 +121,7 @@ export function PrepaidDemo() {
       })}</div>
       <div aria-live="polite">
         <p className="setup-stat">{demand === null ? 'Check the appliance details.' : fmt(demand,3) + ' kWh per day'}</p>
-        <p>{duration !== null ? 'About ' + fmt(duration,2) + ' days of credit at this usage.' : !purchase ? 'Simulate a purchase above to see how long the units might last.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid appliance details to estimate days of credit.'}</p>
+        <p>{duration !== null ? 'About ' + fmt(duration,2) + ' days of credit at this usage.' : !units ? 'Complete a test purchase with a unit total to estimate how long the credit might last.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid appliance details to estimate days of credit.'}</p>
       </div>
     </section>
   </>;

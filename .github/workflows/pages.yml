@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_VTPASS_SANDBOX_URL: ${{ vars.NEXT_PUBLIC_VTPASS_SANDBOX_URL }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -25,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node --test tests/vtpass-sandbox.test.mjs
       - run: npm run build
       - run: npm run typecheck
       - name: Verify export entry point and Pages asset paths
