@@ -1,3 +1,5 @@
+import type { Appliance } from './plan';
+
 export const demoMeterNumber = 'DEMO-ABUJA-01';
 
 function decimal(value: string, minimum: number, maximum: number) {
@@ -5,6 +7,34 @@ function decimal(value: string, minimum: number, maximum: number) {
   if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return null;
   const number = Number(trimmed);
   return number >= minimum && number <= maximum ? number : null;
+}
+
+export function remainingPrepaidUnits(text: string) {
+  return decimal(text, 0, 100000);
+}
+
+export function prepaidForecast(units: number, dailyKWh: number, start: number) {
+  if (!Number.isFinite(units) || units < 0 || !Number.isFinite(dailyKWh) || dailyKWh <= 0) return null;
+  const days = units / dailyKWh;
+  const runOut = new Date(start + days * 86400000);
+  return Number.isFinite(runOut.getTime()) ? { days, runOut } : null;
+}
+
+export function parseSavedPrepaidAppliances(text: string): Appliance[] | null {
+  try {
+    const rows: unknown = JSON.parse(text);
+    if (!Array.isArray(rows)) return null;
+    const ids = new Set<string>();
+    for (const row of rows) {
+      if (!row || typeof row !== 'object' ||
+        !['id', 'name', 'watts', 'units', 'hours', 'startup'].every(field => typeof row[field] === 'string') ||
+        typeof row.enabled !== 'boolean' || typeof row.essential !== 'boolean' || ids.has(row.id)) return null;
+      ids.add(row.id);
+    }
+    return rows;
+  } catch {
+    return null;
+  }
 }
 
 export function simulatePrepaidPurchase(amountText: string, rateText: string, feeText: string) {

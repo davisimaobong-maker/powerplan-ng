@@ -20,6 +20,8 @@ test('AEDC sandbox limits requests and rechecks a pending vend without buying tw
   let vends = 0;
   let checks = 0;
   let providerReference;
+  let expectedProvider = 'abuja-electric';
+  let expectedAmount = 2000;
   const realFetch = globalThis.fetch;
   globalThis.fetch = async function (url, options) {
     assert.equal(this, globalThis);
@@ -29,11 +31,14 @@ test('AEDC sandbox limits requests and rechecks a pending vend without buying tw
     const data = JSON.parse(options.body);
     if (target.pathname === '/api/merchant-verify') {
       assert.equal(data.billersCode, '1111111111111');
-      return Response.json({ code:'000', content:{ MeterNumber:'1111111111111', Meter_Type:'PREPAID' } });
+      assert.equal(data.serviceID, expectedProvider);
+      const meter = expectedProvider === 'abuja-electric' ? { MeterNumber:'1111111111111' } : { Meter_Number:'1111111111111' };
+      return Response.json({ code:'000', content:{ ...meter, Meter_Type:'PREPAID' } });
     }
     if (target.pathname === '/api/pay') {
       vends++;
-      assert.equal(data.amount, 2000);
+      assert.equal(data.amount, expectedAmount);
+      assert.equal(data.serviceID, expectedProvider);
       assert.match(data.request_id, /^\d{12}[a-f0-9]{32}$/);
       providerReference = data.request_id;
       return Response.json({ code:'099' });
@@ -68,6 +73,22 @@ test('AEDC sandbox limits requests and rechecks a pending vend without buying tw
     assert.equal(receipt.amount, 2000);
     assert.deepEqual(await (await post('/status', { attempt })).json(), receipt);
     assert.equal(checks, 1);
+    assert.equal((await post('/verify', { meter:'1111111111111', serviceID:'unapproved-electric' })).status, 400);
+    expectedProvider = 'ikeja-electric';
+    expectedAmount = 3500;
+    assert.equal((await (await post('/verify', { meter:'1111111111111', serviceID:expectedProvider })).json()).status, 'verified');
+    const next = crypto.randomUUID();
+    const details = { attempt:next, serviceID:expectedProvider, amount:expectedAmount };
+    assert.equal((await post('/purchase', { ...details, amount:3500.5 })).status, 400);
+    assert.equal((await post('/purchase', { ...details, amount:5001 })).status, 400);
+    const nextReceipt = await (await post('/purchase', details)).json();
+    assert.equal(nextReceipt.amount, 3500);
+    assert.equal(nextReceipt.serviceID, 'ikeja-electric');
+    assert.equal((await post('/purchase', { ...details, amount:4000 })).status, 409);
+    const nextStatus = await (await post('/status', { attempt:next })).json();
+    assert.equal(nextStatus.amount, 3500);
+    assert.equal(nextStatus.serviceID, 'ikeja-electric');
+    assert.equal(vends, 2);
   } finally {
     globalThis.fetch = realFetch;
     db.close();

@@ -1,8 +1,22 @@
-import { sandboxAmount, sandboxMeter, runSandboxCheck } from '../lib/vtpass-sandbox.mjs';
+import { runSandboxCheck } from '../lib/vtpass-sandbox.mjs';
+import { defaultProvider, sandboxAmount, sandboxMeter, validSandboxAmount, validSandboxProvider } from '../lib/prepaid-sandbox-options.mjs';
 
 const routes = new Set(['/verify', '/purchase', '/status']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const day = 86_400_000;
+const allowedFields = {
+  '/verify': ['meter', 'serviceID'],
+  '/purchase': ['attempt', 'serviceID', 'amount'],
+  '/status': ['attempt'],
+};
+
+function validInput(path, data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(data).every(key => allowedFields[path].includes(key))) return false;
+  if (data.serviceID !== undefined && !validSandboxProvider(data.serviceID)) return false;
+  if (path === '/verify') return data.meter === sandboxMeter;
+  if (typeof data.attempt !== 'string' || !uuid.test(data.attempt)) return false;
+  return data.amount === undefined || validSandboxAmount(data.amount);
+}
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function smallJson(request) {
@@ -51,10 +65,7 @@ export default {
           response = json({ error: 'Too many requests. Try again in a minute.' }, 429);
         } else {
           const data = await smallJson(request);
-          const valid = data && typeof data === 'object' && !Array.isArray(data) &&
-            Object.keys(data).length === 1 &&
-            (path === '/verify' ? data.meter === sandboxMeter : typeof data.attempt === 'string' && uuid.test(data.attempt));
-          if (!valid) response = json({ error: path === '/verify' ? 'Use the fictional test meter.' : 'Invalid test attempt.' }, 400);
+          if (!validInput(path, data)) response = json({ error: path === '/verify' ? 'Use a supported provider and the fictional test meter.' : 'Invalid test attempt or test amount.' }, 400);
           else {
             const storage = env.SANDBOX.get(env.SANDBOX.idFromName('aedc-test-wallet'));
             response = await storage.fetch('https://sandbox.internal' + path, { method: 'POST', body: JSON.stringify(data) });
@@ -77,9 +88,9 @@ export class AedcSandbox {
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
-    const { attempt } = await request.json();
+    const { attempt, serviceID = defaultProvider, amount = sandboxAmount } = await request.json();
     if (!this.env.VTPASS_SANDBOX_API_KEY || !this.env.VTPASS_SANDBOX_SECRET_KEY) return json({ error:'Sandbox credentials are not configured.' }, 503);
-    const provider = { env: this.env };
+    const provider = { env: this.env, serviceID, amount };
     if (path === '/verify') {
       const result = await runSandboxCheck(['verify'], provider);
       return result.status === 'verified'
@@ -94,19 +105,22 @@ export class AedcSandbox {
       if (previous.status !== 'unknown-or-pending' || !previous.requestId) return json(previous);
       const current = await runSandboxCheck(['status',previous.requestId], provider);
       if (current.status !== 'unknown-or-pending') return json(this.save(attempt,current));
-      else {
-        const latest = this.sql.exec('SELECT result FROM attempts WHERE id = ?',attempt).toArray()[0];
-        return json(latest ? JSON.parse(latest.result) : current);
-      }
+      return json(this.save(attempt,current));
     }
-    if (previous) return json(previous);
+    if (previous) {
+      if ((previous.serviceID ?? defaultProvider) !== serviceID || (previous.amount ?? sandboxAmount) !== amount) return json({ error:'This test attempt has different purchase details.' }, 409);
+      return json(previous);
+    }
 
     const now = Date.now();
     this.sql.exec('DELETE FROM attempts WHERE created < ?', now - 7 * day);
     const windowStart = Math.floor((now + 3600000) / day) * day - 3600000;
-    const [{ total }] = this.sql.exec('SELECT COUNT(*) AS total FROM attempts WHERE created >= ?',windowStart).toArray();
-    if (total >= 30) return json({ error:'Today’s sandbox test limit has been reached. Try again tomorrow.' }, 429);
-    this.sql.exec('INSERT INTO attempts VALUES (?, ?, ?)',attempt,now,JSON.stringify({status:'unknown-or-pending'}));
+    const [{ total, budgetUsed }] = this.sql.exec(
+      "SELECT COUNT(*) AS total, COALESCE(SUM(COALESCE(json_extract(result, '$.amount'), ?)), 0) AS budgetUsed FROM attempts WHERE created >= ?",
+      sandboxAmount, windowStart,
+    ).toArray();
+    if (total >= 30 || budgetUsed + amount > 60000) return json({ error:'Today’s sandbox test limit has been reached. Try again tomorrow.' }, 429);
+    this.sql.exec('INSERT INTO attempts VALUES (?, ?, ?)',attempt,now,JSON.stringify({status:'unknown-or-pending', serviceID, amount}));
     try {
       const result = await runSandboxCheck(['vend','--confirm-test'], {
         ...provider,
@@ -122,12 +136,14 @@ export class AedcSandbox {
   save(attempt, result) {
     const safe = {
       status: result.status, ...(result.requestId ? {requestId:result.requestId}:{}),
-      amount: sandboxAmount,
+      ...(result.providerCode ? {providerCode:result.providerCode}:{}),
       ...(result.status === 'delivered' ? {unitsKWh:result.unitsKWh}:{}),
     };
     const previous = this.sql.exec('SELECT result FROM attempts WHERE id = ?',attempt).toArray()[0];
     const stored = previous ? JSON.parse(previous.result) : null;
     if (stored?.status === 'delivered' || stored?.status === 'failed') return stored;
+    safe.amount = stored?.amount ?? sandboxAmount;
+    safe.serviceID = stored?.serviceID ?? defaultProvider;
     this.sql.exec('UPDATE attempts SET result = ? WHERE id = ?',JSON.stringify(safe),attempt);
     return safe;
   }

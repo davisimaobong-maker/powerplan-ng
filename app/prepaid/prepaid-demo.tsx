@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fromCatalogue } from '../../lib/catalogue';
 import { example, fmt, type Appliance } from '../../lib/plan';
-import { dailyEnergy, demoMeterNumber, simulatePrepaidPurchase } from '../../lib/prepaid';
+import { dailyEnergy, demoMeterNumber, parseSavedPrepaidAppliances, prepaidForecast, remainingPrepaidUnits, simulatePrepaidPurchase } from '../../lib/prepaid';
 
 import { CataloguePicker } from '../planner/catalogue-picker';
 import { VtpassDemo } from './vtpass-demo';
+const applianceKey = 'powerplan-ng:prepaid-appliances:v1';
+const forecastDate = new Intl.DateTimeFormat('en-NG', { dateStyle: 'long', timeZone: 'Africa/Lagos' });
 const money = (value: number) => '₦' + fmt(value, 2);
 
 export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
@@ -19,13 +21,49 @@ export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
   const [purchase, setPurchase] = useState<ReturnType<typeof simulatePrepaidPurchase>>(null);
   const [purchaseError, setPurchaseError] = useState(false);
   const [appliances, setAppliances] = useState(example);
+  const [saved, setSaved] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('');
+  const [remaining, setRemaining] = useState('');
+  const [start, setStart] = useState<number | null>(null);
+
+  useEffect(() => {
+    setStart(Date.now());
+    try {
+      const stored = parseSavedPrepaidAppliances(localStorage.getItem(applianceKey) ?? 'null');
+      if (stored) {
+        setAppliances(stored);
+        setSaved(true);
+      }
+    } catch { /* Storage may be unavailable. */ }
+  }, []);
+
+  function saveHousehold() {
+    try {
+      localStorage.setItem(applianceKey, JSON.stringify(appliances));
+      setSaved(true);
+      setSaveStatus('Appliance setup saved on this device.');
+    } catch {
+      setSaveStatus('This browser could not save your appliance setup.');
+    }
+  }
+
+  function clearSavedHousehold() {
+    try {
+      localStorage.removeItem(applianceKey);
+      setSaved(false);
+      setSaveStatus('Saved setup cleared. Your current list is still available.');
+    } catch {
+      setSaveStatus('This browser could not clear the saved setup.');
+    }
+  }
   const loads = appliances.map(item => ({
     ...item,
     energy: item.enabled ? dailyEnergy(item.watts, item.units, item.hours) : 0,
   }));
   const demand = loads.some(item => item.energy === null) ? null : loads.reduce((sum,item) => sum + (item.energy ?? 0),0);
-  const units = sandboxEndpoint ? sandboxUnits : purchase?.units;
-  const duration = units && demand && demand > 0 ? units / demand : null;
+  const manualUnits = remaining.trim() !== '';
+  const units = manualUnits ? remainingPrepaidUnits(remaining) : (sandboxEndpoint ? sandboxUnits : purchase?.units);
+  const forecast = units != null && demand != null && start != null ? prepaidForecast(units, demand, start) : null;
 
   function updateAppliance(id: string, fields: Partial<Pick<Appliance, 'enabled' | 'name' | 'watts' | 'units' | 'hours'>>) {
     setAppliances(current => current.map(item => item.id === id ? { ...item, ...fields } : item));
@@ -47,7 +85,7 @@ export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
   }
 
   return <>
-    {sandboxEndpoint ? <VtpassDemo endpoint={sandboxEndpoint} onUnits={setSandboxUnits} /> : <>
+    {sandboxEndpoint ? <VtpassDemo endpoint={sandboxEndpoint} onUnits={next => { setSandboxUnits(next); setStart(Date.now()); }} /> : <>
     <section className="setup-card" aria-labelledby="demo-meter-title">
       <h2 id="demo-meter-title">1. Verify a demo meter</h2>
       <p>Fictional Abuja prepaid meter: <strong>{demoMeterNumber}</strong>. Please leave real meter details out of the demo.</p>
@@ -71,6 +109,7 @@ export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
         if (meterState !== 'verified') return;
         const next = simulatePrepaidPurchase(amount,rate,fee);
         setPurchase(next);
+        setStart(Date.now());
         setPurchaseError(next === null);
       }}>
         <div className="setup-grid">
@@ -93,6 +132,14 @@ export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
       <h2 id="demo-usage-title">3. See how long the units might last</h2>
       <p>Choose appliances and enter the hours each actually runs in a typical day. This estimates how long the credit lasts at that usage. It does not estimate how long grid power will be available.</p>
       <p>Start with the Abuja examples or build your own list. The catalogue has sample wattages. Use the rating on your appliance for a better estimate.</p>
+      <label className="setup-field">Units remaining (kWh, optional)
+        <input type="number" inputMode="decimal" min="0" max="100000" step="0.01" value={remaining}
+          aria-invalid={manualUnits && units === null} onChange={event => {
+            setRemaining(event.target.value);
+            setStart(Date.now());
+          }} />
+      </label>
+      <p>Enter your meter balance here or leave it blank to use the simulated top-up.</p>
       <CataloguePicker usage="prepaid" onAdd={key => {
         const appliance = fromCatalogue(key, crypto.randomUUID());
         setAppliances(current => [appliance, ...current]);
@@ -119,9 +166,17 @@ export function PrepaidDemo({ sandboxEndpoint }: { sandboxEndpoint?: string }) {
           <button type="button" aria-label={'Remove ' + name} onClick={() => setAppliances(current => current.filter(row => row.id !== item.id))}>Remove</button>
         </div>;
       })}</div>
+      <div className="actions">
+        <button type="button" onClick={saveHousehold}>Save appliance setup</button>
+        {saved && <button type="button" onClick={clearSavedHousehold}>Clear saved setup</button>}
+      </div>
+      <p role="status">{saveStatus}</p>
       <div aria-live="polite">
         <p className="setup-stat">{demand === null ? 'Check the appliance details.' : fmt(demand,3) + ' kWh per day'}</p>
-        <p>{duration !== null ? 'About ' + fmt(duration,2) + ' days of credit at this usage.' : !units ? 'Complete a test purchase with a unit total to estimate how long the credit might last.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid appliance details to estimate days of credit.'}</p>
+        {forecast ? <>
+          <p>{forecast.days === 0 ? 'The balance entered is zero.' : 'About ' + fmt(forecast.days, 2) + ' days of credit at this usage.'}</p>
+          <p>Estimated run-out date (Nigeria time) <strong>{forecastDate.format(forecast.runOut)}</strong>. This assumes the {manualUnits ? 'meter balance entered' : 'simulated units'} start being used now at the same average daily rate.</p>
+        </> : <p>{manualUnits && units === null ? 'Enter a balance from 0 to 100,000 kWh.' : units == null ? 'Enter your remaining units or complete a test purchase to see an estimate.' : demand === 0 ? 'Choose at least one appliance with running hours to estimate days of credit.' : 'Enter valid appliance details to estimate days of credit.'}</p>}
       </div>
     </section>
   </>;
